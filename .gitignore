@@ -1,0 +1,13 @@
+.env
+.env.local
+node_modules/
+.next/
+coverage/
+playwright-report/
+test-results/
+.superpowers/
+.agents/
+.codex/
+.git/
+*.log
+
