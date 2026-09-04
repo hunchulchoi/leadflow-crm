@@ -1,0 +1,379 @@
+// LeadFlow CRM — immutable lead lifecycle schema (PostgreSQL)
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  ADMIN
+  SALES_REP
+}
+
+enum LeadStatus {
+  NEW
+  UNASSIGNED
+  ASSIGNED
+  IN_CONTACT
+  QUOTE_SENT
+  OPEN_POOL
+  CONTRACTED
+  DELIVERED
+  CANCELLED
+}
+
+enum AssignmentType {
+  AUTO
+  MANUAL
+  OPEN_PICK
+}
+
+enum ConsultationType {
+  CALL_ATTEMPT
+  CALL_SUCCESS
+  ABSENCE_1
+  ABSENCE_2
+  ABSENCE_3
+  CALLBACK_SCHEDULED
+  QUOTE_SENT
+  IN_CONSULTATION
+  NO_INTEREST
+  MEMO
+}
+
+enum OpenPoolEventType {
+  AUTO_OPEN
+  MANUAL_OPEN
+  PICK
+  REOPEN
+}
+
+enum ContractStatus {
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+}
+
+enum DeliveryStatus {
+  PENDING
+  COMPLETED
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  name         String
+  passwordHash String
+  role         Role
+  isActive     Boolean  @default(true)
+  isWorking    Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  createdById  String?
+  updatedById  String?
+
+  assignedLeads       Lead[]              @relation("LeadAssignee")
+  assignmentsAsAssignee Assignment[]      @relation("AssignmentAssignee")
+  assignmentsAsPrevious Assignment[]      @relation("AssignmentPrevious")
+  assignmentsAsActor  Assignment[]        @relation("AssignmentActor")
+  consultationEvents  ConsultationEvent[]
+  openPoolEvents      OpenPoolEvent[]
+  ownedContracts      Contract[]          @relation("ContractOwner")
+  auditLogs           AuditLog[]
+  importJobs          ImportJob[]
+
+  @@index([role, isActive, isWorking])
+}
+
+model Lead {
+  id             String     @id
+  status         LeadStatus @default(NEW)
+  version        Int        @default(1)
+  assignedUserId String?
+  openPoolRound  Int        @default(0)
+  nextActionAt   DateTime?
+  createdAt      DateTime   @default(now())
+  updatedAt      DateTime   @updatedAt
+  createdById    String?
+  updatedById    String?
+
+  assignedUser       User?               @relation("LeadAssignee", fields: [assignedUserId], references: [id])
+  contact            LeadContact?
+  vehicle            LeadVehicle?
+  sources            LeadSource[]
+  assignments        Assignment[]
+  consultationEvents ConsultationEvent[]
+  openPoolEvents     OpenPoolEvent[]
+  contracts          Contract[]
+  auditLogs          AuditLog[]
+
+  @@index([status])
+  @@index([assignedUserId])
+  @@index([createdAt])
+  @@index([nextActionAt])
+  @@index([status, assignedUserId])
+}
+
+model LeadContact {
+  id             String   @id @default(cuid())
+  leadId         String   @unique
+  name           String
+  nameSearch     String   @default("")
+  nameChoseong   String   @default("")
+  encryptedPhone String
+  phoneHash      String
+  encryptedEmail String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  createdById    String?
+  updatedById    String?
+
+  lead Lead @relation(fields: [leadId], references: [id], onDelete: Cascade)
+
+  @@index([phoneHash])
+}
+
+model LeadVehicle {
+  id            String   @id @default(cuid())
+  leadId        String   @unique
+  carModel      String
+  carModelSearch String  @default("")
+  carModelChoseong String @default("")
+  trim          String?
+  rentalType    String?
+  preferredTerm Int?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  createdById   String?
+  updatedById   String?
+
+  lead Lead @relation(fields: [leadId], references: [id], onDelete: Cascade)
+}
+
+model LeadSource {
+  id          String   @id @default(cuid())
+  leadId      String
+  media       String
+  campaign    String?
+  creative    String?
+  externalId  String?
+  isFirstTouch Boolean @default(false)
+  rawPayload  Json?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  createdById String?
+  updatedById String?
+
+  lead Lead @relation(fields: [leadId], references: [id], onDelete: Cascade)
+
+  @@index([leadId])
+  @@index([media])
+  @@index([campaign])
+  @@index([media, externalId])
+  @@index([createdAt])
+}
+
+model Assignment {
+  id                  String         @id @default(cuid())
+  leadId              String
+  assigneeId          String
+  previousAssigneeId  String?
+  actorId             String?
+  type                AssignmentType
+  round               Int            @default(1)
+  reason              String?
+  occurredAt          DateTime       @default(now())
+  createdAt           DateTime       @default(now())
+  updatedAt           DateTime       @updatedAt
+  createdById         String?
+  updatedById         String?
+
+  lead             Lead  @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  assignee         User  @relation("AssignmentAssignee", fields: [assigneeId], references: [id])
+  previousAssignee User? @relation("AssignmentPrevious", fields: [previousAssigneeId], references: [id])
+  actor            User? @relation("AssignmentActor", fields: [actorId], references: [id])
+
+  @@index([leadId, round])
+  @@index([assigneeId, occurredAt])
+  @@index([occurredAt])
+  @@index([type, occurredAt])
+}
+
+model ConsultationEvent {
+  id           String           @id @default(cuid())
+  leadId       String
+  userId       String
+  type         ConsultationType
+  memo         String?
+  channel      String?
+  nextActionAt DateTime?
+  occurredAt   DateTime         @default(now())
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
+  createdById  String?
+  updatedById  String?
+
+  lead Lead @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id])
+
+  @@index([leadId, occurredAt])
+  @@index([userId, occurredAt])
+  @@index([type, occurredAt])
+  @@index([nextActionAt])
+}
+
+model OpenPoolEvent {
+  id          String            @id @default(cuid())
+  leadId      String
+  userId      String?
+  type        OpenPoolEventType
+  round       Int
+  reason      String?
+  occurredAt  DateTime          @default(now())
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+  createdById String?
+  updatedById String?
+
+  lead Lead  @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  user User? @relation(fields: [userId], references: [id])
+
+  @@index([leadId, round])
+  @@index([userId, occurredAt])
+  @@index([type, occurredAt])
+  @@index([occurredAt])
+}
+
+model Contract {
+  id                 String         @id @default(cuid())
+  leadId             String
+  contractOwnerId    String
+  status             ContractStatus @default(IN_PROGRESS)
+  version            Int            @default(1)
+  contractAmount     Int?
+  revenue            Int?
+  contributionMargin Int?
+  contractDate       DateTime?
+  cancelledAt        DateTime?
+  cancelReason       String?
+  createdAt          DateTime       @default(now())
+  updatedAt          DateTime       @updatedAt
+  createdById        String?
+  updatedById        String?
+
+  lead          Lead      @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  contractOwner User      @relation("ContractOwner", fields: [contractOwnerId], references: [id])
+  delivery      Delivery?
+
+  @@index([leadId, version])
+  @@index([contractOwnerId, contractDate])
+  @@index([status, contractDate])
+  @@index([contractDate])
+}
+
+model Delivery {
+  id            String         @id @default(cuid())
+  contractId    String         @unique
+  status        DeliveryStatus @default(PENDING)
+  scheduledDate DateTime?
+  completedDate DateTime?
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  createdById   String?
+  updatedById   String?
+
+  contract Contract @relation(fields: [contractId], references: [id], onDelete: Cascade)
+
+  @@index([status, scheduledDate])
+}
+
+model AdSpend {
+  id          String   @id @default(cuid())
+  yearMonth   String
+  media       String
+  campaign    String
+  amount      Int
+  notes       String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  createdById String?
+  updatedById String?
+
+  @@unique([yearMonth, media, campaign])
+  @@index([yearMonth])
+  @@index([media, yearMonth])
+}
+
+model AuditLog {
+  id          String   @id @default(cuid())
+  actorId     String?
+  leadId      String?
+  entityType  String
+  entityId    String
+  action      String
+  summary     String
+  beforeJson  Json?
+  afterJson   Json?
+  createdAt   DateTime @default(now())
+  createdById String?
+  updatedById String?
+  updatedAt   DateTime @updatedAt
+
+  actor User? @relation(fields: [actorId], references: [id])
+  lead  Lead? @relation(fields: [leadId], references: [id], onDelete: SetNull)
+
+  @@index([leadId, createdAt])
+  @@index([actorId, createdAt])
+  @@index([entityType, entityId])
+  @@index([createdAt])
+}
+
+model SystemSetting {
+  id          String   @id @default(cuid())
+  key         String   @unique
+  value       Json
+  description String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  createdById String?
+  updatedById String?
+}
+
+model WebhookReceipt {
+  id          String   @id @default(cuid())
+  provider    String
+  externalId  String
+  status      String
+  payload     Json
+  failureReason String?
+  leadId      String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  createdById String?
+  updatedById String?
+
+  @@unique([provider, externalId])
+  @@index([status, createdAt])
+}
+
+model ImportJob {
+  id          String   @id @default(cuid())
+  fileName    String
+  status      String
+  mapping     Json?
+  result      Json?
+  errorSummary String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  createdById String?
+  updatedById String?
+  actorId     String?
+
+  actor User? @relation(fields: [actorId], references: [id])
+
+  @@index([status, createdAt])
+  @@index([fileName])
+}
