@@ -1,0 +1,23 @@
+"use client";
+
+import { FormEvent, useState } from "react";
+
+export default function LoginPage() {
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setLoading(true);
+    setError("");
+    const form = new FormData(event.currentTarget);
+    try {
+      const response = await fetch("/api/auth/login", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ email: form.get("email"), password: form.get("password") }) });
+      if (!response.ok) { setError("이메일 또는 비밀번호가 올바르지 않습니다."); return; }
+      window.location.assign("/");
+    } catch { setError("로그인 요청을 처리하지 못했습니다. 잠시 후 다시 시도해 주세요."); }
+    finally { setLoading(false); }
+  }
+
+  return <main className="min-h-screen bg-slate-100 px-4 py-10 sm:py-20"><section className="mx-auto w-full max-w-md rounded-xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8"><div className="flex items-center gap-3"><span className="flex h-10 w-10 items-center justify-center rounded-lg bg-teal-700 text-sm font-bold text-white">LF</span><div><h1 className="text-xl font-bold tracking-tight text-slate-900">LeadFlow CRM</h1><p className="mt-0.5 text-sm text-slate-600">영업 업무 시스템에 로그인합니다.</p></div></div><form className="mt-8 space-y-5" onSubmit={submit}><div><label className="mb-1.5 block text-sm font-medium text-slate-800" htmlFor="email">이메일</label><input className="min-h-11 w-full rounded-lg border border-slate-300 px-3 text-sm text-slate-900 outline-none focus:border-teal-700 focus:ring-2 focus:ring-teal-100" id="email" name="email" type="email" autoComplete="email" required /></div><div><label className="mb-1.5 block text-sm font-medium text-slate-800" htmlFor="password">비밀번호</label><input className="min-h-11 w-full rounded-lg border border-slate-300 px-3 text-sm text-slate-900 outline-none focus:border-teal-700 focus:ring-2 focus:ring-teal-100" id="password" name="password" type="password" autoComplete="current-password" required /></div>{error && <p role="alert" className="rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-800">{error}</p>}<button className="min-h-11 w-full rounded-lg bg-teal-700 px-4 text-sm font-semibold text-white hover:bg-teal-800 disabled:cursor-not-allowed disabled:bg-slate-400" type="submit" disabled={loading}>{loading ? "로그인 중…" : "로그인"}</button></form><p className="mt-6 border-t border-slate-100 pt-4 text-xs leading-5 text-slate-500">계정 생성 또는 비밀번호 재설정은 관리자에게 요청하세요.</p></section></main>;
+}
