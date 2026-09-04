@@ -7,12 +7,16 @@ const globalForPrisma = globalThis as unknown as {
 };
 
 function createPrismaClient(): PrismaClient {
-  const connectionString = process.env.DATABASE_URL;
-  if (!connectionString) {
+  const configuredUrl = process.env.DATABASE_URL;
+  if (!configuredUrl) {
     throw new Error("DATABASE_URL is required to initialize Prisma Client");
   }
 
-  const adapter = new PrismaPg({ connectionString });
+  const databaseUrl = new URL(configuredUrl);
+  if (process.env.DB_HOST) databaseUrl.hostname = process.env.DB_HOST;
+  if (process.env.DB_PORT) databaseUrl.port = process.env.DB_PORT;
+
+  const adapter = new PrismaPg({ connectionString: databaseUrl.toString() });
   return new PrismaClient({
     adapter,
     log: process.env.NODE_ENV === "development" ? ["error", "warn"] : ["error"],

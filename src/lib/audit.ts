@@ -1,10 +1,6 @@
-type JsonValue = null | boolean | number | string | JsonValue[] | { [key: string]: JsonValue };
+import { Prisma } from "@prisma/client";
 
-type AuditLogClient = {
-  auditLog: {
-    create: (input: { data: Record<string, unknown> }) => Promise<unknown>;
-  };
-};
+type JsonValue = null | boolean | number | string | JsonValue[] | { [key: string]: JsonValue };
 
 const SENSITIVE_KEY = /(?:phone|email|contact|address|resident|password|secret|token|hash|name|고객명|성명|이름|전화번호|휴대폰|이메일|주소|주민)/i;
 
@@ -25,8 +21,13 @@ export function redactSensitiveFields(value: unknown): JsonValue {
   return String(value);
 }
 
+function toAuditJson(value: unknown): Prisma.InputJsonValue | Prisma.NullTypes.JsonNull {
+  const redacted = redactSensitiveFields(value);
+  return redacted === null ? Prisma.JsonNull : redacted;
+}
+
 export async function appendAudit(
-  tx: AuditLogClient,
+  tx: Prisma.TransactionClient,
   input: {
     actorId?: string;
     leadId?: string;
@@ -46,8 +47,8 @@ export async function appendAudit(
       entityId: input.entityId,
       action: input.action,
       summary: input.summary,
-      beforeJson: input.before === undefined ? undefined : redactSensitiveFields(input.before),
-      afterJson: input.after === undefined ? undefined : redactSensitiveFields(input.after),
+      beforeJson: input.before === undefined ? undefined : toAuditJson(input.before),
+      afterJson: input.after === undefined ? undefined : toAuditJson(input.after),
     },
   });
 }

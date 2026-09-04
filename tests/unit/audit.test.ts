@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+import type { Prisma } from "@prisma/client";
 
 import { appendAudit, redactSensitiveFields } from "@/lib/audit";
 
@@ -23,7 +24,7 @@ describe("audit log privacy", () => {
 
   it("writes an audit record without plaintext contacts", async () => {
     const create = vi.fn().mockResolvedValue({ id: "audit-1" });
-    const tx = { auditLog: { create } };
+    const tx = { auditLog: { create } } as unknown as Prisma.TransactionClient;
 
     await appendAudit(tx, {
       actorId: "admin-1",
