@@ -1,0 +1,39 @@
+export type MediaLeadMetricInput = {
+  media: string;
+  leadId: string;
+  called: boolean;
+  quoted: boolean;
+  completedContracts: { revenue: number | null; contributionMargin: number | null }[];
+  cancelledContracts: number;
+};
+
+export type MediaMetric = {
+  media: string;
+  leads: number;
+  calls: number;
+  quotes: number;
+  contracts: number;
+  contractRate: number;
+  cpa: number | null;
+  revenue: number;
+  contributionMargin: number;
+  cancelledContracts: number;
+};
+
+export function buildMediaMetrics(rows: MediaLeadMetricInput[], spendByMedia: Record<string, number>): MediaMetric[] {
+  const grouped = new Map<string, MediaMetric>();
+  for (const row of rows) {
+    const metric = grouped.get(row.media) ?? { media: row.media, leads: 0, calls: 0, quotes: 0, contracts: 0, contractRate: 0, cpa: null, revenue: 0, contributionMargin: 0, cancelledContracts: 0 };
+    metric.leads += 1;
+    metric.calls += Number(row.called);
+    metric.quotes += Number(row.quoted);
+    metric.contracts += row.completedContracts.length;
+    metric.cancelledContracts += row.cancelledContracts;
+    for (const contract of row.completedContracts) {
+      metric.revenue += contract.revenue ?? 0;
+      metric.contributionMargin += contract.contributionMargin ?? 0;
+    }
+    grouped.set(row.media, metric);
+  }
+  return [...grouped.values()].map((metric) => ({ ...metric, contractRate: metric.leads ? Number(((metric.contracts / metric.leads) * 100).toFixed(1)) : 0, cpa: metric.contracts && spendByMedia[metric.media] !== undefined ? Math.round(spendByMedia[metric.media] / metric.contracts) : null })).sort((left, right) => right.contracts - left.contracts || left.media.localeCompare(right.media));
+}
