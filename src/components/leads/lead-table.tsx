@@ -1,0 +1,10 @@
+import Link from "next/link";
+
+const statusLabel: Record<string, string> = { NEW: "신규", UNASSIGNED: "미배정", ASSIGNED: "배정", IN_CONTACT: "상담 중", QUOTE_SENT: "견적 발송", OPEN_POOL: "오픈DB", CONTRACTED: "계약", DELIVERED: "출고", CANCELLED: "취소" };
+
+type LeadRow = { id: string; status: string; createdAt: Date; contact: { name: string } | null; vehicle: { carModel: string } | null; sources: { media: string }[]; assignedUser: { name: string } | null };
+
+export function LeadTable({ leads }: { leads: LeadRow[] }) {
+  if (!leads.length) return <div className="rounded-xl border border-dashed border-slate-300 bg-white px-5 py-12 text-center"><p className="font-medium text-slate-800">조건에 맞는 리드가 없습니다.</p><p className="mt-1 text-sm text-slate-600">검색어 또는 상태 필터를 바꿔 보세요.</p></div>;
+  return <div className="overflow-hidden rounded-xl border border-slate-200 bg-white"><div className="overflow-x-auto"><table className="w-full min-w-[760px] text-left text-sm"><thead className="bg-slate-100 text-xs text-slate-600"><tr>{["고객", "문의 차량", "최초 유입", "현재 담당", "상태", "등록일"].map((label) => <th key={label} className="px-5 py-3 font-semibold">{label}</th>)}</tr></thead><tbody>{leads.map((lead) => <tr key={lead.id} className="border-t border-slate-100 hover:bg-teal-50/40"><td className="px-5 py-3"><Link href={`/leads/${lead.id}`} className="font-semibold text-teal-800 hover:underline">{lead.contact?.name ?? "이름 미입력"}</Link><p className="mt-0.5 text-xs text-slate-500 tabular-nums">{lead.id}</p></td><td className="px-5 py-3 text-slate-800">{lead.vehicle?.carModel ?? "-"}</td><td className="px-5 py-3 text-slate-700">{lead.sources[0]?.media ?? "-"}</td><td className="px-5 py-3 text-slate-700">{lead.assignedUser?.name ?? "미배정"}</td><td className="px-5 py-3"><span className="rounded-full bg-slate-100 px-2 py-1 text-xs font-medium text-slate-700">{statusLabel[lead.status] ?? lead.status}</span></td><td className="px-5 py-3 tabular-nums text-slate-600">{lead.createdAt.toLocaleDateString("ko-KR")}</td></tr>)}</tbody></table></div></div>;
+}
