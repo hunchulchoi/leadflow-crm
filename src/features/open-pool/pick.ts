@@ -14,6 +14,8 @@ function seoulStartOfDay(now = new Date()): Date {
 
 export async function pickOpenLead(leadId: string, actor: { id: string }, dailyLimit: number): Promise<{ status: "PICKED" | "ALREADY_PICKED" | "LIMIT_REACHED" }> {
   return prisma.$transaction(async (tx) => {
+    // Serialize this user's quota checks, including picks of different leads.
+    await tx.$queryRaw`SELECT id FROM "User" WHERE id = ${actor.id} FOR UPDATE`;
     const pickedToday = await tx.openPoolEvent.count({ where: { userId: actor.id, type: OpenPoolEventType.PICK, occurredAt: { gte: seoulStartOfDay() } } });
     if (pickedToday >= dailyLimit) return { status: "LIMIT_REACHED" };
     const lead = await tx.lead.findUniqueOrThrow({ where: { id: leadId }, select: { openPoolRound: true } });
