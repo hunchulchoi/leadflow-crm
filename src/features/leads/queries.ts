@@ -1,6 +1,7 @@
 import type { Prisma } from "@prisma/client";
 
 import type { SessionUser } from "@/features/auth/permissions";
+import { canViewLead } from "@/features/auth/permissions";
 import { hashPhone, requireContactKeys } from "@/lib/crypto/contact-crypto";
 import { prisma } from "@/lib/db";
 
@@ -20,4 +21,21 @@ export async function listVisibleLeads(filters: { query?: string; status?: strin
     }
   }
   return prisma.lead.findMany({ where, orderBy: { createdAt: "desc" }, include: { contact: { select: { name: true } }, vehicle: { select: { carModel: true } }, sources: { where: { isFirstTouch: true }, select: { media: true } }, assignedUser: { select: { name: true } } } });
+}
+
+export async function getLeadWorkspace(leadId: string, actor: SessionUser) {
+  const lead = await prisma.lead.findUnique({
+    where: { id: leadId },
+    include: {
+      contact: { select: { name: true } },
+      vehicle: true,
+      sources: { orderBy: { createdAt: "asc" } },
+      assignedUser: { select: { name: true } },
+      assignments: { orderBy: { occurredAt: "asc" }, include: { assignee: { select: { name: true } }, previousAssignee: { select: { name: true } } } },
+      consultationEvents: { orderBy: { occurredAt: "asc" }, include: { user: { select: { name: true } } } },
+      openPoolEvents: { orderBy: { occurredAt: "asc" }, include: { user: { select: { name: true } } } },
+      contracts: { orderBy: { createdAt: "asc" }, include: { contractOwner: { select: { name: true } }, delivery: true } },
+    },
+  });
+  return lead && canViewLead(actor, lead) ? lead : null;
 }
