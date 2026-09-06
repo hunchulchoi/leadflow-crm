@@ -5,6 +5,8 @@ import { cancelContract, saveContract } from "@/features/contracts/save-contract
 import { saveDelivery } from "@/features/contracts/save-delivery";
 import { createLead } from "@/features/leads/create-lead";
 import { prisma } from "@/lib/db";
+import { POST } from "@/app/api/contracts/[contractId]/delivery/route";
+import { createSessionToken } from "@/features/auth/session";
 
 const prefix = `contract_${Date.now()}`;
 let actorId: string | undefined;
@@ -29,7 +31,19 @@ describe("contract and delivery lifecycle", () => {
     const delivery = await saveDelivery({ contractId: contract.id, scheduledDate: new Date("2026-09-10"), completedDate: new Date("2026-09-11") }, actor);
 
     expect(contract.contractAmount).toBe(12_000_000);
+    const context = { params: Promise.resolve({ contractId: contract.id }) };
+    const url = `http://leadflow.test/api/contracts/${contract.id}/delivery`;
+    expect((await POST(new Request(url, { method: "POST", headers: { origin: "http://leadflow.test" }, body: "{}" }), context)).status).toBe(401);
+    process.env.AUTH_SECRET = "delivery-test-".repeat(5);
+    const token = createSessionToken(actor, process.env.AUTH_SECRET);
+    const response = await POST(new Request(url, { method: "POST", headers: { origin: "http://leadflow.test", cookie: `leadflow_session=${token}` }, body: JSON.stringify({ completedDate: "2026-09-11T00:00:00Z" }) }), context);
+    expect(response.status).toBe(200);
+    expect(await prisma.auditLog.count({ where: { entityType: "Delivery", entityId: delivery.id } })).toBe(1);
+    await expect(saveDelivery({ contractId: contract.id, completedDate: new Date("2026-09-12") }, actor)).rejects.toThrow("이미 출고 완료");
     expect(delivery.status).toBe("COMPLETED");
     expect((await prisma.lead.findUniqueOrThrow({ where: { id: lead.leadId } })).status).toBe("DELIVERED");
+    await cancelContract({ contractId: contract.id, reason: "고객 요청" }, actor);
+    await expect(saveDelivery({ contractId: contract.id, completedDate: new Date("2026-09-12") }, actor)).rejects.toThrow("완료된 계약");
+    expect((await prisma.lead.findUniqueOrThrow({ where: { id: lead.leadId } })).status).toBe("CANCELLED");
   });
 });

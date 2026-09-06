@@ -2,10 +2,21 @@ import { DeliveryStatus, LeadStatus } from "@prisma/client";
 
 import { appendAudit } from "@/lib/audit";
 import { prisma } from "@/lib/db";
+import type { SessionUser } from "@/features/auth/permissions";
 
-export async function saveDelivery(input: { contractId: string; scheduledDate?: Date; completedDate?: Date }, actor: { id: string }) {
+export class DeliveryConflictError extends Error {}
+
+export async function saveDelivery(input: { contractId: string; scheduledDate?: Date; completedDate?: Date }, actor: SessionUser) {
   return prisma.$transaction(async (tx) => {
-    const contract = await tx.contract.findUniqueOrThrow({ where: { id: input.contractId }, select: { leadId: true } });
+    await tx.$queryRaw`SELECT id FROM "Contract" WHERE id = ${input.contractId} FOR UPDATE`;
+    const contract = await tx.contract.findUniqueOrThrow({ where: { id: input.contractId }, select: { leadId: true, status: true, contractOwnerId: true } });
+    if (actor.role !== "ADMIN" && contract.contractOwnerId !== actor.id) throw new DeliveryConflictError("계약 담당자만 출고를 처리할 수 있습니다.");
+    if (contract.status !== "COMPLETED") throw new DeliveryConflictError("완료된 계약만 출고 처리할 수 있습니다.");
+    const existing = await tx.delivery.findUnique({ where: { contractId: input.contractId } });
+    if (existing?.status === "COMPLETED") {
+      if (existing.completedDate?.getTime() === input.completedDate?.getTime()) return existing;
+      throw new DeliveryConflictError("이미 출고 완료된 계약입니다. 출고일 변경은 관리자 확인이 필요합니다.");
+    }
     const status = input.completedDate ? DeliveryStatus.COMPLETED : DeliveryStatus.PENDING;
     const delivery = await tx.delivery.upsert({ where: { contractId: input.contractId }, create: { contractId: input.contractId, status, scheduledDate: input.scheduledDate, completedDate: input.completedDate, createdById: actor.id, updatedById: actor.id }, update: { status, scheduledDate: input.scheduledDate, completedDate: input.completedDate, updatedById: actor.id } });
     if (status === DeliveryStatus.COMPLETED) await tx.lead.update({ where: { id: contract.leadId }, data: { status: LeadStatus.DELIVERED, version: { increment: 1 }, updatedById: actor.id } });
