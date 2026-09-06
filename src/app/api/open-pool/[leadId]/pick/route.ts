@@ -4,8 +4,7 @@ import { NextResponse } from "next/server";
 import { getRequestUser } from "@/features/auth/request-user";
 import { pickOpenLead } from "@/features/open-pool/pick";
 
-// MVP server policy; client-supplied limits must never control enforcement.
-const DAILY_PICK_LIMIT = 5;
+import { DAILY_PICK_LIMIT } from "@/features/open-pool/quota";
 
 export async function POST(request: Request, context: { params: Promise<{ leadId: string }> }) {
   const origin = request.headers.get("origin");
