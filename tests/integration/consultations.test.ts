@@ -24,6 +24,7 @@ describe("consultation history", () => {
     const actor = await prisma.user.create({ data: { email: `${prefix}@leadflow.kr`, name: "상담사", passwordHash: "test", role: Role.SALES_REP } });
     actorId = actor.id;
     const lead = await createLead({ customerName: "상담고객", phone: "010-5555-6666", vehicle: { carModel: "K8" }, source: { media: "네이버" } }, actor);
+    await prisma.lead.update({ where: { id: lead.leadId }, data: { assignedUserId: actor.id } });
 
     await addConsultationEvent({ leadId: lead.leadId, type: ConsultationType.CALL_SUCCESS, memo: "통화 성공", expectedVersion: 1 }, actor);
     const quote = await addConsultationEvent({ leadId: lead.leadId, type: ConsultationType.QUOTE_SENT, memo: "문자 견적 발송", expectedVersion: 2 }, actor);
