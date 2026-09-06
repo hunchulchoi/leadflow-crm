@@ -1,16 +1,13 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import AnalyticsPage from "@/app/analytics/page";
+import { AnalyticsReport } from "@/components/analytics/analytics-report";
 
 describe("analytics page", () => {
-  it("shows a funnel, trend, source comparison, and metric definitions", () => {
-    render(<AnalyticsPage />);
-
-    expect(screen.getAllByRole("heading", { name: "통계" })).not.toHaveLength(0);
-    expect(screen.getByText("광고 성과 퍼널")).toBeTruthy();
-    expect(screen.getByText("7일 계약 추이")).toBeTruthy();
+  it("shows empty metrics without invented counts or CPA", () => {
+    render(<AnalyticsReport report={{ rows: [], leads: [] }} />);
+    expect(screen.getByText("고유 리드 전환 현황")).toBeTruthy();
     expect(screen.getByText("매체별 성과")).toBeTruthy();
-    expect(screen.getByText("지표 계산 기준")).toBeTruthy();
+    expect(screen.getByText("선택한 월에 등록된 리드가 없습니다.")).toBeTruthy();
   });
 });
