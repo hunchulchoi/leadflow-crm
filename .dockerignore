@@ -1,0 +1,11 @@
+.env
+.env.*
+!.env.example
+.git
+.impeccable
+.next
+node_modules
+coverage
+playwright-report
+test-results
+*.log

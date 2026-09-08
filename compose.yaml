@@ -1,0 +1,38 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    env_file:
+      - .env
+    environment:
+      NODE_ENV: production
+      PORT: "3000"
+      DB_HOST: postgres
+      DB_PORT: "5432"
+      S3_ENDPOINT: http://minio:9000
+      NEXT_PUBLIC_APP_URL: https://leadflow-demo.devfor.link
+    restart: unless-stopped
+    networks:
+      - traefik
+      - postgres
+      - minio
+    labels:
+      traefik.enable: "true"
+      traefik.docker.network: traefik_default
+      traefik.http.routers.leadflow.entrypoints: web,websecure
+      traefik.http.routers.leadflow.rule: Host(`leadflow-demo.devfor.link`)
+      traefik.http.routers.leadflow.service: leadflow
+      traefik.http.routers.leadflow.tls: "true"
+      traefik.http.services.leadflow.loadbalancer.server.port: "3000"
+
+networks:
+  traefik:
+    external: true
+    name: traefik_default
+  postgres:
+    external: true
+    name: postgres_default
+  minio:
+    external: true
+    name: minio_default
