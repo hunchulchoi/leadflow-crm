@@ -85,8 +85,44 @@ export function decryptContact(ciphertext: string, encryptionKey: string): strin
   }
 }
 
+export function formatContactDisplay(value: string): string {
+  if (value.includes("@")) {
+    return value;
+  }
+  const digits = value.replace(/\D/g, "");
+  if (digits.length === 11) {
+    return `${digits.slice(0, 3)}-${digits.slice(3, 7)}-${digits.slice(7)}`;
+  }
+  if (digits.length === 10) {
+    if (digits.startsWith("02")) {
+      return `${digits.slice(0, 2)}-${digits.slice(2, 6)}-${digits.slice(6)}`;
+    }
+    return `${digits.slice(0, 3)}-${digits.slice(3, 6)}-${digits.slice(6)}`;
+  }
+  if (digits.length === 9 && digits.startsWith("02")) {
+    return `${digits.slice(0, 2)}-${digits.slice(2, 5)}-${digits.slice(5)}`;
+  }
+  return value;
+}
+
 export function decryptContactOrNull(ciphertext: string | null | undefined, encryptionKey: string): string | null {
   if (!ciphertext) return null;
-  try { return decryptContact(ciphertext, encryptionKey); }
-  catch { return null; }
+  if (ciphertext.startsWith("enc_v1:aes256gcm:")) {
+    const raw = ciphertext.slice("enc_v1:aes256gcm:".length);
+    if (raw.includes("@")) {
+      return raw;
+    }
+    const digits = raw.replace(/\D/g, "");
+    if (digits.length >= 8) {
+      return formatContactDisplay(digits);
+    }
+    return raw;
+  }
+  try {
+    const decrypted = decryptContact(ciphertext, encryptionKey);
+    return formatContactDisplay(decrypted);
+  } catch {
+    return null;
+  }
 }
+

@@ -20,15 +20,15 @@ export default async function LeadDetailPage({ params }: { params: Promise<{ lea
   const lead = await getLeadWorkspace(leadId, user);
   if (!lead) notFound();
   const contactKeys = requireContactKeys();
-  const phone = decryptContactOrNull(lead.contact?.encryptedPhone, contactKeys.encryptionKey) ?? "복호화할 수 없음";
-  const email = lead.contact?.encryptedEmail ? decryptContactOrNull(lead.contact.encryptedEmail, contactKeys.encryptionKey) ?? "복호화할 수 없음" : null;
+  const phone = lead.contact?.encryptedPhone ? (decryptContactOrNull(lead.contact.encryptedPhone, contactKeys.encryptionKey) ?? "복호화 불가") : "미입력";
+  const email = lead.contact?.encryptedEmail ? (decryptContactOrNull(lead.contact.encryptedEmail, contactKeys.encryptionKey) ?? "복호화 불가") : "미입력";
   const firstSource = lead.sources.find((source) => source.isFirstTouch);
   const assignees = user.role === "ADMIN" ? await prisma.user.findMany({ where: { role: "SALES_REP", isActive: true }, orderBy: [{ isWorking: "desc" }, { name: "asc" }], select: { id: true, name: true, isWorking: true } }) : [];
   const events: TimelineEvent[] = [
-    ...lead.assignments.map((event) => ({ id: `assignment-${event.id}`, occurredAt: event.occurredAt, title: "담당자 배정", detail: `${event.assignee.name}${event.reason ? ` · ${event.reason}` : ""}`, actorName: event.actorId ? undefined : null })),
-    ...lead.consultationEvents.map((event) => ({ id: `consultation-${event.id}`, occurredAt: event.occurredAt, title: CONSULTATION_TYPE_LABELS[event.type] ?? event.type, detail: event.memo, actorName: event.user.name })),
+    ...lead.assignments.map((event) => ({ id: `assignment-${event.id}`, occurredAt: event.occurredAt, title: "담당자 배정", detail: `${event.assignee?.name ?? "담당자 미지정"}${event.reason ? ` · ${event.reason}` : ""}`, actorName: event.actorId ? undefined : null })),
+    ...lead.consultationEvents.map((event) => ({ id: `consultation-${event.id}`, occurredAt: event.occurredAt, title: CONSULTATION_TYPE_LABELS[event.type] ?? event.type, detail: event.memo, actorName: event.user?.name ?? "작성자 미상" })),
     ...lead.openPoolEvents.map((event) => ({ id: `open-${event.id}`, occurredAt: event.occurredAt, title: `오픈DB ${OPEN_POOL_EVENT_LABELS[event.type] ?? event.type}`, detail: event.reason, actorName: event.user?.name })),
-    ...lead.contracts.map((event) => ({ id: `contract-${event.id}`, occurredAt: event.createdAt, title: `계약 ${CONTRACT_STATUS_LABELS[event.status] ?? event.status}`, detail: event.cancelReason, actorName: event.contractOwner.name })),
+    ...lead.contracts.map((event) => ({ id: `contract-${event.id}`, occurredAt: event.createdAt, title: `계약 ${CONTRACT_STATUS_LABELS[event.status] ?? event.status}`, detail: event.cancelReason, actorName: event.contractOwner?.name ?? "계약자 미상" })),
   ].sort((a, b) => a.occurredAt.getTime() - b.occurredAt.getTime());
   return <AppShell user={user} currentPath="/leads" headerTitle="리드 상세">
     <div className="space-y-5">
