@@ -84,3 +84,9 @@ export function decryptContact(ciphertext: string, encryptionKey: string): strin
     throw new Error("Unable to decrypt contact");
   }
 }
+
+export function decryptContactOrNull(ciphertext: string | null | undefined, encryptionKey: string): string | null {
+  if (!ciphertext) return null;
+  try { return decryptContact(ciphertext, encryptionKey); }
+  catch { return null; }
+}

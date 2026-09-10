@@ -9,7 +9,7 @@ import { ConsultationForm } from "@/components/leads/consultation-form";
 import { ContractForm } from "@/components/contracts/contract-form";
 import { ReassignForm } from "@/components/leads/reassign-form";
 import { prisma } from "@/lib/db";
-import { decryptContact, requireContactKeys } from "@/lib/crypto/contact-crypto";
+import { decryptContactOrNull, requireContactKeys } from "@/lib/crypto/contact-crypto";
 import { CONSULTATION_TYPE_LABELS, CONTRACT_STATUS_LABELS, LEAD_STATUS_LABELS, OPEN_POOL_EVENT_LABELS } from "@/lib/tokens";
 
 export const dynamic = "force-dynamic";
@@ -20,8 +20,8 @@ export default async function LeadDetailPage({ params }: { params: Promise<{ lea
   const lead = await getLeadWorkspace(leadId, user);
   if (!lead) notFound();
   const contactKeys = requireContactKeys();
-  const phone = lead.contact ? decryptContact(lead.contact.encryptedPhone, contactKeys.encryptionKey) : null;
-  const email = lead.contact?.encryptedEmail ? decryptContact(lead.contact.encryptedEmail, contactKeys.encryptionKey) : null;
+  const phone = decryptContactOrNull(lead.contact?.encryptedPhone, contactKeys.encryptionKey) ?? "복호화할 수 없음";
+  const email = lead.contact?.encryptedEmail ? decryptContactOrNull(lead.contact.encryptedEmail, contactKeys.encryptionKey) ?? "복호화할 수 없음" : null;
   const firstSource = lead.sources.find((source) => source.isFirstTouch);
   const assignees = user.role === "ADMIN" ? await prisma.user.findMany({ where: { role: "SALES_REP", isActive: true }, orderBy: [{ isWorking: "desc" }, { name: "asc" }], select: { id: true, name: true, isWorking: true } }) : [];
   const events: TimelineEvent[] = [
