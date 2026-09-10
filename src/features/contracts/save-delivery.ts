@@ -6,6 +6,20 @@ import type { SessionUser } from "@/features/auth/permissions";
 
 export class DeliveryConflictError extends Error {}
 
+export async function correctCompletedDelivery(input: { contractId: string; completedDate: Date }, actor: SessionUser) {
+  if (actor.role !== "ADMIN") throw new DeliveryConflictError("관리자만 출고 완료일을 정정할 수 있습니다.");
+  if (!(input.completedDate instanceof Date) || Number.isNaN(input.completedDate.getTime())) throw new DeliveryConflictError("출고 완료일을 확인해 주세요.");
+  return prisma.$transaction(async (tx) => {
+    await tx.$queryRaw`SELECT id FROM "Contract" WHERE id = ${input.contractId} FOR UPDATE`;
+    const contract = await tx.contract.findUniqueOrThrow({ where: { id: input.contractId }, select: { leadId: true } });
+    const delivery = await tx.delivery.findUniqueOrThrow({ where: { contractId: input.contractId } });
+    if (delivery.status !== DeliveryStatus.COMPLETED) throw new DeliveryConflictError("출고 완료된 계약만 정정할 수 있습니다.");
+    const corrected = await tx.delivery.update({ where: { id: delivery.id }, data: { completedDate: input.completedDate, updatedById: actor.id } });
+    await appendAudit(tx, { actorId: actor.id, leadId: contract.leadId, entityType: "Delivery", entityId: delivery.id, action: "CORRECT_COMPLETED_DATE", summary: "출고 완료일 관리자 정정", before: { completedDate: delivery.completedDate?.toISOString() }, after: { completedDate: input.completedDate.toISOString() } });
+    return corrected;
+  });
+}
+
 export async function saveDelivery(input: { contractId: string; scheduledDate?: Date; completedDate?: Date }, actor: SessionUser) {
   return prisma.$transaction(async (tx) => {
     await tx.$queryRaw`SELECT id FROM "Contract" WHERE id = ${input.contractId} FOR UPDATE`;

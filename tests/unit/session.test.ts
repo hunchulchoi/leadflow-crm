@@ -13,9 +13,9 @@ describe("credential session security", () => {
   });
 
   it("creates a signed, expiring session token", () => {
-    const token = createSessionToken({ id: "user-1", role: "ADMIN" }, secret, 1_700_000_000_000);
+    const token = createSessionToken({ id: "user-1", role: "ADMIN", sessionVersion: 3 }, secret, 1_700_000_000_000);
 
-    expect(verifySessionToken(token, secret, 1_700_000_000_500)).toEqual({ id: "user-1", role: "ADMIN" });
+    expect(verifySessionToken(token, secret, 1_700_000_000_500)).toEqual({ id: "user-1", role: "ADMIN", sessionVersion: 3 });
     expect(verifySessionToken(token, `${secret}changed`, 1_700_000_000_500)).toBeNull();
     expect(verifySessionToken(token, secret, 1_800_000_000_000)).toBeNull();
   });

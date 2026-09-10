@@ -4,7 +4,12 @@ import { prisma } from "@/lib/db";
 function readCookie(header: string | null, name: string): string | null {
   if (!header) return null;
   const item = header.split(";").map((part) => part.trim()).find((part) => part.startsWith(`${name}=`));
-  return item ? decodeURIComponent(item.slice(name.length + 1)) : null;
+  if (!item) return null;
+  try {
+    return decodeURIComponent(item.slice(name.length + 1));
+  } catch {
+    return null;
+  }
 }
 
 export async function getRequestUser(request: Request) {
@@ -16,7 +21,7 @@ export async function getRequestUser(request: Request) {
   if (!session) return null;
 
   return prisma.user.findFirst({
-    where: { id: session.id, isActive: true },
+    where: { id: session.id, isActive: true, sessionVersion: session.sessionVersion },
     select: { id: true, role: true },
   });
 }

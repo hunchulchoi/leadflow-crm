@@ -10,4 +10,10 @@ describe("CRM route middleware", () => {
     expect(middleware(new NextRequest("http://leadflow.test/login"))).toBeUndefined();
     expect(middleware(new NextRequest("http://leadflow.test/api/auth/login"))).toBeUndefined();
   });
+
+  it("permits public image assets without a session", () => {
+    expect(middleware(new NextRequest("http://leadflow.test/images/login-success-businessman.avif"))).toBeUndefined();
+    expect(middleware(new NextRequest("http://leadflow.test/icon.svg"))).toBeUndefined();
+    expect(middleware(new NextRequest("http://leadflow.test/logo.svg"))).toBeUndefined();
+  });
 });

@@ -25,10 +25,13 @@ describe("manual lead route", () => {
     ids.push(actor.id);
     const body = { customerName: "신규고객", phone: "010-1234-5678", vehicle: { carModel: "쏘나타" }, source: { media: "네이버" } };
 
-    const anonymous = await POST(new Request("http://leadflow.test/api/leads", { method: "POST", body: JSON.stringify(body) }));
-    const authorized = await POST(new Request("http://leadflow.test/api/leads", { method: "POST", headers: { cookie: `leadflow_session=${createSessionToken(actor, process.env.AUTH_SECRET)}` }, body: JSON.stringify(body) }));
+    const anonymous = await POST(new Request("http://leadflow.test/api/leads", { method: "POST", headers: { origin: "http://leadflow.test" }, body: JSON.stringify(body) }));
+    const token = createSessionToken(actor, process.env.AUTH_SECRET);
+    const crossOrigin = await POST(new Request("http://leadflow.test/api/leads", { method: "POST", headers: { origin: "https://attacker.test", cookie: `leadflow_session=${token}` }, body: JSON.stringify(body) }));
+    const authorized = await POST(new Request("http://leadflow.test/api/leads", { method: "POST", headers: { origin: "http://leadflow.test", cookie: `leadflow_session=${token}` }, body: JSON.stringify(body) }));
 
     expect(anonymous.status).toBe(401);
+    expect(crossOrigin.status).toBe(403);
     expect(authorized.status).toBe(201);
     const result = await authorized.json();
     expect(result.leadId).toMatch(/^LF-\d{6}-\d{6}$/);

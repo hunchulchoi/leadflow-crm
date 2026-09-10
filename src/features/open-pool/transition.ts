@@ -4,12 +4,13 @@ import { appendAudit } from "@/lib/audit";
 import { prisma } from "@/lib/db";
 
 import { evaluateOpenEligibility } from "./evaluate";
+import { getOpenTransitionPolicy } from "./quota";
 
-const defaultPolicy = { absenceThreshold: 3, inactivityHours: 24, enabled: true };
 const absenceTypes = new Set<ConsultationType>([ConsultationType.ABSENCE_1, ConsultationType.ABSENCE_2, ConsultationType.ABSENCE_3]);
 const terminalStatuses: LeadStatus[] = [LeadStatus.CONTRACTED, LeadStatus.DELIVERED, LeadStatus.CANCELLED];
 
-export async function transitionEligibleLeads(now = new Date(), policy = defaultPolicy): Promise<{ openedLeadIds: string[] }> {
+export async function transitionEligibleLeads(now = new Date(), policy?: { absenceThreshold: number; inactivityHours: number; enabled: boolean }): Promise<{ openedLeadIds: string[] }> {
+  const resolvedPolicy = policy ?? await getOpenTransitionPolicy();
   const candidates = await prisma.lead.findMany({
     where: { status: { notIn: [...terminalStatuses, LeadStatus.OPEN_POOL] } },
     include: { consultationEvents: { orderBy: { occurredAt: "desc" }, select: { type: true, occurredAt: true } } },
@@ -18,7 +19,7 @@ export async function transitionEligibleLeads(now = new Date(), policy = default
 
   for (const candidate of candidates) {
     const absenceCount = candidate.consultationEvents.filter((event) => absenceTypes.has(event.type)).length;
-    const reason = evaluateOpenEligibility({ status: candidate.status, absenceCount, lastContactAt: candidate.consultationEvents[0]?.occurredAt ?? null }, policy, now);
+    const reason = evaluateOpenEligibility({ status: candidate.status, absenceCount, lastContactAt: candidate.consultationEvents[0]?.occurredAt ?? null }, resolvedPolicy, now);
     if (!reason) continue;
 
     const opened = await prisma.$transaction(async (tx) => {

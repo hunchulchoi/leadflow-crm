@@ -1,6 +1,7 @@
 import React from "react";
 import { Sidebar, type ShellUser } from "./sidebar";
 import { MobileNav } from "./mobile-nav";
+import { LogoMark } from "./logo";
 import { ROLE_LABELS } from "@/lib/tokens";
 
 export interface AppShellProps {
@@ -34,9 +35,7 @@ export function AppShell({
           {/* Mobile brand / Desktop title */}
           <div className="flex items-center gap-3">
             <div className="md:hidden flex items-center gap-2">
-              <div className="w-7 h-7 rounded-md bg-blue-600 flex items-center justify-center text-white font-bold text-xs shadow-xs">
-                LF
-              </div>
+              <LogoMark size={28} />
               <span className="font-bold text-slate-900 tracking-tight text-sm">
                 LeadFlow
               </span>

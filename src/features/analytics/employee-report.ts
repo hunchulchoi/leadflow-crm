@@ -1,0 +1,4 @@
+import { AssignmentType, ContractStatus } from "@prisma/client";
+import { prisma } from "@/lib/db";
+import { buildEmployeeMetrics } from "./metrics";
+export async function getEmployeeReport(month: string) { const start=new Date(`${month}-01T00:00:00.000Z`); const end=new Date(start);end.setUTCMonth(end.getUTCMonth()+1); const rows=await prisma.assignment.findMany({where:{type:{in:[AssignmentType.AUTO,AssignmentType.OPEN_PICK]},occurredAt:{gte:start,lt:end}},include:{assignee:{select:{name:true}},lead:{select:{contracts:{where:{status:ContractStatus.COMPLETED},select:{contributionMargin:true}}}}}});return buildEmployeeMetrics(rows.filter((r):r is typeof r & {type:"AUTO"|"OPEN_PICK"}=>r.type===AssignmentType.AUTO||r.type===AssignmentType.OPEN_PICK).map(r=>({userId:r.assigneeId,name:r.assignee.name,assignmentType:r.type,completedContracts:r.lead.contracts})));}

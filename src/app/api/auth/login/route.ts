@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 
 import { createSessionToken, verifyPassword } from "@/features/auth/session";
+import { hasTrustedOrigin, isJsonRequest } from "@/features/auth/request-origin";
 import { prisma } from "@/lib/db";
 
 const credentialsSchema = z.object({ email: z.string().trim().email(), password: z.string().min(1).max(256) });
@@ -9,6 +10,8 @@ const credentialsSchema = z.object({ email: z.string().trim().email(), password:
 export async function POST(request: Request) {
   const secret = process.env.AUTH_SECRET;
   if (!secret || secret.length < 32) return NextResponse.json({ error: "Authentication is not configured" }, { status: 503 });
+  if (!hasTrustedOrigin(request)) return NextResponse.json({ error: "허용되지 않은 요청입니다." }, { status: 403 });
+  if (!isJsonRequest(request)) return NextResponse.json({ error: "JSON 요청만 허용됩니다." }, { status: 415 });
   try {
     const credentials = credentialsSchema.parse(await request.json());
     const user = await prisma.user.findUnique({ where: { email: credentials.email.toLowerCase() } });

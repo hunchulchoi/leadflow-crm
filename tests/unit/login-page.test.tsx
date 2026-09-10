@@ -10,4 +10,10 @@ describe("login page", () => {
     expect(screen.getByLabelText("비밀번호")).toBeTruthy();
     expect(screen.getByRole("button", { name: "로그인" })).toBeTruthy();
   });
+
+  it("includes a decorative success-themed business visual behind the sign-in panel", () => {
+    const { getByTestId } = render(<LoginPage />);
+
+    expect(getByTestId("login-success-visual").getAttribute("src")).toContain("login-success-businessman.avif");
+  });
 });

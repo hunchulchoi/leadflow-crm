@@ -2,20 +2,20 @@ import { Prisma } from "@prisma/client";
 import { NextResponse } from "next/server";
 
 import { getRequestUser } from "@/features/auth/request-user";
+import { hasTrustedOrigin } from "@/features/auth/request-origin";
 import { pickOpenLead } from "@/features/open-pool/pick";
 
-import { DAILY_PICK_LIMIT } from "@/features/open-pool/quota";
+import { getDailyPickLimit } from "@/features/open-pool/quota";
 
 export async function POST(request: Request, context: { params: Promise<{ leadId: string }> }) {
-  const origin = request.headers.get("origin");
-  if (origin !== new URL(request.url).origin) {
+  if (!hasTrustedOrigin(request)) {
     return NextResponse.json({ error: "허용되지 않은 요청입니다." }, { status: 403 });
   }
   const actor = await getRequestUser(request);
   if (!actor) return NextResponse.json({ error: "로그인이 필요합니다." }, { status: 401 });
   const { leadId } = await context.params;
   try {
-    const result = await pickOpenLead(leadId, actor, DAILY_PICK_LIMIT);
+    const result = await pickOpenLead(leadId, actor, await getDailyPickLimit());
     const status = result.status === "PICKED" ? 200 : result.status === "LIMIT_REACHED" ? 429 : 409;
     return NextResponse.json(result, { status });
   } catch (error) {

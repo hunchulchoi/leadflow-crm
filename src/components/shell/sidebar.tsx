@@ -11,6 +11,7 @@ import {
   Shield,
   UserCheck,
 } from "lucide-react";
+import { LogoMark } from "./logo";
 import { ROLE_LABELS } from "@/lib/tokens";
 
 export interface ShellUser {
@@ -41,6 +42,7 @@ const NAV_ITEMS: NavItem[] = [
   { name: "계약·출고", href: "/contracts", icon: FileCheck },
   { name: "통계", href: "/analytics", icon: BarChart3, adminOnly: true },
   { name: "관리자 설정", href: "/admin", icon: Settings, adminOnly: true },
+  { name: "감사 로그", href: "/admin/audit", icon: Shield, adminOnly: true },
 ];
 
 export function Sidebar({ user, currentPath = "", className = "" }: SidebarProps) {
@@ -54,9 +56,7 @@ export function Sidebar({ user, currentPath = "", className = "" }: SidebarProps
       <div>
         {/* Brand Header */}
         <div className="h-16 px-6 border-b border-slate-100 flex items-center gap-3">
-          <div className="w-8 h-8 rounded-lg bg-blue-600 flex items-center justify-center text-white font-bold text-sm shadow-sm">
-            LF
-          </div>
+          <LogoMark size={32} />
           <div>
             <span className="font-bold text-slate-900 tracking-tight text-base block">
               LeadFlow CRM

@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 160" width="680" height="160">
+  <defs>
+    <linearGradient id="dLogoL" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#2563EB" />
+      <stop offset="50%" stop-color="#38BDF8" />
+      <stop offset="100%" stop-color="#E0F2FE" />
+    </linearGradient>
+    <linearGradient id="dLogoFTop" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#6366F1" />
+      <stop offset="50%" stop-color="#06B6D4" />
+      <stop offset="100%" stop-color="#34D399" />
+    </linearGradient>
+    <linearGradient id="dLogoFMid" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#38BDF8" />
+      <stop offset="100%" stop-color="#2DD4BF" />
+    </linearGradient>
+    <linearGradient id="dBadgeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0284C7" />
+      <stop offset="100%" stop-color="#2563EB" />
+    </linearGradient>
+  </defs>
+
+  <!-- Left: Symbol -->
+  <g transform="translate(10, 10) scale(0.273)">
+    <path d="M 198 126 C 198 116 206 108 216 108 L 362 108 C 376 108 386 120 382 134 L 370 166 C 367 174 359 180 350 180 L 216 180 C 206 180 198 172 198 162 Z" fill="url(#dLogoFTop)" />
+    <path d="M 198 214 C 198 204 206 196 216 196 L 326 196 C 338 196 348 206 344 218 L 334 246 C 331 254 323 260 314 260 L 216 260 C 206 260 198 252 198 242 Z" fill="url(#dLogoFMid)" />
+    <path d="M 126 126 C 126 116 134 108 144 108 L 174 108 C 184 108 192 116 192 126 L 192 286 C 192 316 216 340 246 340 L 364 340 C 376 340 386 350 384 362 L 380 376 C 378 388 368 396 356 396 L 226 396 C 171 396 126 351 126 296 Z" fill="url(#dLogoL)" />
+    <circle cx="366" cy="286" r="14" fill="#38BDF8" />
+    <circle cx="366" cy="286" r="7" fill="#FFFFFF" />
+  </g>
+
+  <!-- Middle: "LeadFlow" Typography -->
+  <text x="160" y="96" font-family="-apple-system, BlinkMacSystemFont, 'Pretendard', 'Segoe UI', Roboto, sans-serif" font-size="64" font-weight="800" fill="#F8FAFC" letter-spacing="-1.5">
+    Lead<tspan fill="#38BDF8">Flow</tspan>
+  </text>
+
+  <!-- Right: "CRM" Badge -->
+  <g transform="translate(488, 54)">
+    <rect x="0" y="0" width="88" height="42" rx="10" fill="url(#dBadgeGrad)" />
+    <text x="44" y="27" font-family="-apple-system, BlinkMacSystemFont, 'Pretendard', 'Segoe UI', Roboto, sans-serif" font-size="20" font-weight="800" fill="#FFFFFF" text-anchor="middle" letter-spacing="1">CRM</text>
+  </g>
+
+  <!-- Subtitle Tagline -->
+  <text x="162" y="132" font-family="-apple-system, BlinkMacSystemFont, 'Pretendard', 'Segoe UI', Roboto, sans-serif" font-size="20" font-weight="500" fill="#94A3B8" letter-spacing="-0.3">
+    장기렌트 · 리스 영업 파이프라인 플랫폼
+  </text>
+</svg>

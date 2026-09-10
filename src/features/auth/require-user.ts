@@ -10,8 +10,8 @@ export async function getCurrentUser() {
   if (!secret || !token) return null;
   const session = verifySessionToken(token, secret);
   if (!session) return null;
-  const user = await prisma.user.findUnique({ where: { id: session.id }, select: { id: true, email: true, name: true, role: true, isActive: true } });
-  return user?.isActive ? user : null;
+  const user = await prisma.user.findUnique({ where: { id: session.id }, select: { id: true, email: true, name: true, role: true, isActive: true, sessionVersion: true } });
+  return user?.isActive && user.sessionVersion === session.sessionVersion ? user : null;
 }
 
 export async function requireUser() {

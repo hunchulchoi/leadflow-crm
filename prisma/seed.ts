@@ -9,6 +9,9 @@ import {
   DeliveryStatus,
 } from "@prisma/client";
 import { prisma } from "../src/lib/db";
+import { hashPassword } from "../src/features/auth/session";
+
+export const DEFAULT_SEED_PASSWORD = "leadflow2026!";
 
 export const SEED_LEAD_IDS = [
   "LF-202609-000001",
@@ -79,12 +82,14 @@ export async function main() {
   console.log("🧹 Previous seed data cleaned up.");
 
   // 2. Seed Users
+  const defaultPasswordHash = await hashPassword(DEFAULT_SEED_PASSWORD);
+
   const admin = await prisma.user.create({
     data: {
       id: "usr_admin_seed_01",
       email: "admin@leadflow.kr",
       name: "김총괄",
-      passwordHash: "$argon2id$v=19$m=65536,t=3,p=4$dummy_seed_admin_hash",
+      passwordHash: defaultPasswordHash,
       role: Role.ADMIN,
       isActive: true,
       isWorking: true,
@@ -96,7 +101,7 @@ export async function main() {
       id: "usr_rep1_seed_01",
       email: "rep1@leadflow.kr",
       name: "이영업",
-      passwordHash: "$argon2id$v=19$m=65536,t=3,p=4$dummy_seed_rep1_hash",
+      passwordHash: defaultPasswordHash,
       role: Role.SALES_REP,
       isActive: true,
       isWorking: true,
@@ -108,7 +113,7 @@ export async function main() {
       id: "usr_rep2_seed_02",
       email: "rep2@leadflow.kr",
       name: "박영업",
-      passwordHash: "$argon2id$v=19$m=65536,t=3,p=4$dummy_seed_rep2_hash",
+      passwordHash: defaultPasswordHash,
       role: Role.SALES_REP,
       isActive: true,
       isWorking: true,
@@ -120,7 +125,7 @@ export async function main() {
       id: "usr_rep3_seed_03",
       email: "rep3@leadflow.kr",
       name: "정영업",
-      passwordHash: "$argon2id$v=19$m=65536,t=3,p=4$dummy_seed_rep3_hash",
+      passwordHash: defaultPasswordHash,
       role: Role.SALES_REP,
       isActive: true,
       isWorking: true,
@@ -132,7 +137,7 @@ export async function main() {
       id: "usr_rep4_seed_04",
       email: "rep4@leadflow.kr",
       name: "최영업",
-      passwordHash: "$argon2id$v=19$m=65536,t=3,p=4$dummy_seed_rep4_hash",
+      passwordHash: defaultPasswordHash,
       role: Role.SALES_REP,
       isActive: true,
       isWorking: false, // 휴직 / 비근무 (자동 배정 제외 테스트용)

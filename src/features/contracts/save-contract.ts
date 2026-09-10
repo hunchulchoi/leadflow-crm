@@ -14,6 +14,16 @@ export async function saveContract(input: { leadId: string; ownerId: string; sta
   });
 }
 
+export async function completeContract(input: { contractId: string; contractDate: Date; revenue?: number; contributionMargin?: number }, actor: { id: string }) {
+  if (!(input.contractDate instanceof Date) || Number.isNaN(input.contractDate.getTime())) throw new Error("계약 완료일을 입력해 주세요.");
+  for (const amount of [input.revenue, input.contributionMargin]) if (amount !== undefined && (!Number.isInteger(amount) || amount < 0)) throw new Error("금액은 0 이상의 정수 원 단위여야 합니다.");
+  return prisma.$transaction(async (tx) => {
+    const contract = await tx.contract.update({ where: { id: input.contractId }, data: { status: ContractStatus.COMPLETED, contractDate: input.contractDate, revenue: input.revenue, contributionMargin: input.contributionMargin, version: { increment: 1 }, updatedById: actor.id } });
+    await appendAudit(tx, { actorId: actor.id, leadId: contract.leadId, entityType: "Contract", entityId: contract.id, action: "COMPLETE", summary: "계약 완료", after: { contractDate: input.contractDate.toISOString(), revenue: input.revenue, contributionMargin: input.contributionMargin } });
+    return contract;
+  });
+}
+
 export async function cancelContract(input: { contractId: string; reason: string }, actor: { id: string }) {
   if (!input.reason.trim()) throw new Error("계약 취소 사유를 입력해 주세요.");
   return prisma.$transaction(async (tx) => {

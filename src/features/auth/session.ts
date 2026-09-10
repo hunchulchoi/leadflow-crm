@@ -7,7 +7,7 @@ const SCRYPT_PARALLELIZATION = 1;
 const HASH_BYTES = 64;
 
 type SessionRole = "ADMIN" | "SALES_REP";
-type SessionPayload = { sub: string; role: SessionRole; exp: number };
+type SessionPayload = { sub: string; role: SessionRole; exp: number; sv: number };
 
 function derivePasswordHash(password: string, salt: Buffer, length: number, cost: number, blockSize: number, parallelization: number): Promise<Buffer> {
   return new Promise((resolve, reject) => {
@@ -65,11 +65,11 @@ export async function verifyPassword(password: string, storedHash: string): Prom
 }
 
 export function createSessionToken(
-  user: { id: string; role: SessionRole },
+  user: { id: string; role: SessionRole; sessionVersion?: number },
   secret: string,
   now = Date.now(),
 ): string {
-  const payload = Buffer.from(JSON.stringify({ sub: user.id, role: user.role, exp: now + SESSION_TTL_MS })).toString("base64url");
+  const payload = Buffer.from(JSON.stringify({ sub: user.id, role: user.role, exp: now + SESSION_TTL_MS, sv: user.sessionVersion ?? 1 })).toString("base64url");
   return `v1.${payload}.${sign(`v1.${payload}`, secret)}`;
 }
 
@@ -77,7 +77,7 @@ export function verifySessionToken(
   token: string,
   secret: string,
   now = Date.now(),
-): { id: string; role: SessionRole } | null {
+): { id: string; role: SessionRole; sessionVersion: number } | null {
   const [version, payloadEncoded, signature, ...extra] = token.split(".");
   if (version !== "v1" || !payloadEncoded || !signature || extra.length > 0) return null;
 
@@ -88,10 +88,10 @@ export function verifySessionToken(
 
   try {
     const payload = JSON.parse(Buffer.from(payloadEncoded, "base64url").toString("utf8")) as SessionPayload;
-    if (!payload.sub || !["ADMIN", "SALES_REP"].includes(payload.role) || !Number.isFinite(payload.exp) || payload.exp <= now) {
+    if (!payload.sub || !["ADMIN", "SALES_REP"].includes(payload.role) || !Number.isFinite(payload.exp) || payload.exp <= now || !Number.isInteger(payload.sv) || payload.sv < 1) {
       return null;
     }
-    return { id: payload.sub, role: payload.role };
+    return { id: payload.sub, role: payload.role, sessionVersion: payload.sv };
   } catch {
     return null;
   }

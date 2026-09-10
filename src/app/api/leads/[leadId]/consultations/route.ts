@@ -2,6 +2,7 @@ import { ConsultationType } from "@prisma/client";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getRequestUser } from "@/features/auth/request-user";
+import { hasTrustedOrigin } from "@/features/auth/request-origin";
 import { canViewLead } from "@/features/auth/permissions";
 import { addConsultationEvent, ConsultationConflictError } from "@/features/consultations/add-event";
 import { prisma } from "@/lib/db";
@@ -14,7 +15,7 @@ const schema = z.object({
 }).refine((value) => value.type !== "CALLBACK_SCHEDULED" || !!value.nextActionAt, { message: "재통화 예약 시간을 입력해 주세요." });
 
 export async function POST(request: Request, { params }: { params: Promise<{ leadId: string }> }) {
-  if (request.headers.get("origin") !== new URL(request.url).origin) return NextResponse.json({ error: "허용되지 않은 요청입니다." }, { status: 403 });
+  if (!hasTrustedOrigin(request)) return NextResponse.json({ error: "허용되지 않은 요청입니다." }, { status: 403 });
   const actor = await getRequestUser(request);
   if (!actor) return NextResponse.json({ error: "로그인이 필요합니다." }, { status: 401 });
   const { leadId } = await params;

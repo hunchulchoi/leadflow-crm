@@ -1,15 +1,17 @@
 import { AppShell } from "@/components/shell/app-shell";
 import { DeliveryForm } from "@/components/contracts/delivery-form";
+import { ContractActionForm } from "@/components/contracts/contract-action-form";
+import { DeliveryCorrectionForm } from "@/components/contracts/delivery-correction-form";
 import { requireUser } from "@/features/auth/require-user";
-import { prisma } from "@/lib/db";
+import { listContracts } from "@/features/contracts/query";
 
 export const dynamic = "force-dynamic";
-export default async function ContractsPage() {
+export default async function ContractsPage({ searchParams }: { searchParams: Promise<{ status?: string; from?: string; to?: string; q?: string; page?: string }> }) {
   const user = await requireUser();
-  const contracts = await prisma.contract.findMany({ where: user.role === "ADMIN" ? {} : { contractOwnerId: user.id }, orderBy: { createdAt: "desc" }, take: 100, include: { delivery: true, contractOwner: { select: { name: true } }, lead: { select: { id: true, vehicle: { select: { carModel: true } } } } } });
+  const filters = await searchParams; const { items: contracts, page, pageCount } = await listContracts(filters, user);
   return <AppShell user={user} currentPath="/contracts" headerTitle="계약·출고">
     <h2 className="text-xl font-bold text-slate-900">계약과 출고 현황</h2>
-    <p className="mt-2 mb-6 text-sm text-slate-600">계약 담당 기준 최근 100건 · 완료 계약의 출고일을 한국시간 기준으로 등록합니다.</p>
+    <form className="mb-4 flex flex-wrap gap-2"><input name="q" defaultValue={filters.q} placeholder="리드 ID 또는 차량명" className="rounded border border-slate-300 px-2 py-1 text-sm"/><select name="status" defaultValue={filters.status} className="rounded border border-slate-300 px-2 py-1 text-sm"><option value="">전체 상태</option><option value="IN_PROGRESS">진행</option><option value="COMPLETED">완료</option><option value="CANCELLED">취소</option></select><input name="from" type="date" defaultValue={filters.from} className="rounded border border-slate-300 px-2 py-1 text-sm"/><input name="to" type="date" defaultValue={filters.to} className="rounded border border-slate-300 px-2 py-1 text-sm"/><button className="rounded border border-slate-300 px-3 py-1 text-sm">조회</button></form><p className="mt-2 mb-6 text-sm text-slate-600">계약 담당 기준 · 완료 계약의 출고일을 한국시간 기준으로 등록합니다.</p>
     {!contracts.length ? <p className="rounded-xl border border-slate-200 bg-white p-8 text-slate-700">조회할 계약이 없습니다.</p> : <ul className="divide-y divide-slate-200 rounded-xl border border-slate-200 bg-white">
       {contracts.map((contract) => <li key={contract.id} className="flex flex-col justify-between gap-5 p-5 sm:flex-row">
         <div className="space-y-2 text-sm text-slate-700">
@@ -20,8 +22,12 @@ export default async function ContractsPage() {
           {contract.cancelReason && <p>취소 사유: {contract.cancelReason}</p>}
           {contract.delivery?.completedDate && <p>출고일 {contract.delivery.completedDate.toLocaleDateString("ko-KR", { timeZone: "Asia/Seoul" })}</p>}
         </div>
-        {contract.status === "COMPLETED" && contract.delivery?.status !== "COMPLETED" && <DeliveryForm contractId={contract.id} />}
+        <div className="space-y-3">
+          {(contract.status === "IN_PROGRESS" || contract.status === "COMPLETED") && <ContractActionForm contractId={contract.id} status={contract.status} />}
+          {contract.status === "COMPLETED" && contract.delivery?.status !== "COMPLETED" && <DeliveryForm contractId={contract.id} />}
+          {user.role === "ADMIN" && contract.delivery?.status === "COMPLETED" && contract.delivery.completedDate && <DeliveryCorrectionForm contractId={contract.id} completedDate={contract.delivery.completedDate} />}
+        </div>
       </li>)}
-    </ul>}
+    </ul>}{pageCount > 1 && <p className="mt-4 text-sm text-slate-600">페이지 {page} / {pageCount}</p>}
   </AppShell>;
 }

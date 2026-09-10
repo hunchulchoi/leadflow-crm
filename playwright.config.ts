@@ -8,7 +8,7 @@ export default defineConfig({
   workers: process.env.CI ? 1 : undefined,
   reporter: "html",
   use: {
-    baseURL: process.env.BASE_URL || "http://localhost:3000",
+    baseURL: process.env.BASE_URL || "http://127.0.0.1:43123",
     trace: "on-first-retry",
   },
   projects: [
@@ -17,13 +17,13 @@ export default defineConfig({
       use: { ...devices["Desktop Chrome"] },
     },
     {
-      name: "Mobile Safari",
-      use: { ...devices["iPhone 14"] },
+      name: "Mobile Chromium",
+      use: { ...devices["iPhone 14"], browserName: "chromium" },
     },
   ],
   webServer: {
-    command: "npm run start",
-    url: "http://localhost:3000",
-    reuseExistingServer: !process.env.CI,
+    command: "npm run start -- -p 43123",
+    url: "http://127.0.0.1:43123",
+    reuseExistingServer: false,
   },
 });

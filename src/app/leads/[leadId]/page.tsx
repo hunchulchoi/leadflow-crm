@@ -6,6 +6,7 @@ import { AppShell } from "@/components/shell/app-shell";
 import { requireUser } from "@/features/auth/require-user";
 import { getLeadWorkspace } from "@/features/leads/queries";
 import { ConsultationForm } from "@/components/leads/consultation-form";
+import { ContractForm } from "@/components/contracts/contract-form";
 
 export const dynamic = "force-dynamic";
 
@@ -39,6 +40,7 @@ export default async function LeadDetailPage({ params }: { params: Promise<{ lea
         </dl>
       </section>
       <ConsultationForm leadId={lead.id} version={lead.version} />
+      {lead.status !== "CANCELLED" && <ContractForm leadId={lead.id} />}
       <section className="rounded-xl border border-slate-200 bg-white p-5">
         <h3 className="font-semibold text-slate-900">전체 이력</h3>
         <p className="mt-1 text-xs text-slate-600">배정·상담·오픈DB·계약 이벤트를 시간순으로 보여줍니다.</p>
