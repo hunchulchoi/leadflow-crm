@@ -1,6 +1,6 @@
 import { RankBars } from "@/components/analytics/charts";
 
-type EmployeeMetric = { userId: string; name: string; newAssignments: number; openPicks: number; contracts: number; contributionMargin: number; contractRate: number };
+type EmployeeMetric = { userId: string; name: string; newAssignments: number; openPicks: number; calls: number; quotes: number; callRate: number; quoteRate: number; firstContactMinutes: number | null; contracts: number; contributionMargin: number; contractRate: number };
 
 const number = new Intl.NumberFormat("ko-KR");
 
@@ -29,10 +29,10 @@ export function EmployeeReport({ report }: { report: EmployeeMetric[] }) {
           </div>
           <div className="overflow-x-auto">
             <table className="w-full min-w-[860px] text-right text-sm tabular-nums">
-              <caption className="sr-only">직원별 신규DB, 오픈DB Pick, 완료 계약과 기여이익</caption>
+              <caption className="sr-only">직원별 신규DB, 오픈DB Pick, 통화, 견적, 최초 접촉 시간, 완료 계약과 기여이익</caption>
               <thead className="bg-slate-100 text-xs text-slate-700">
                 <tr>
-                  {["직원", "신규DB", "오픈DB Pick", "영업 기회", "완료 계약", "전환율", "기여이익"].map((label) => (
+                  {["직원", "신규DB", "오픈DB Pick", "통화 성공률", "견적 발송률", "평균 최초 접촉", "완료 계약", "전환율", "기여이익"].map((label) => (
                     <th key={label} scope="col" className="whitespace-nowrap px-4 py-3 font-semibold">
                       {label}
                     </th>
@@ -49,7 +49,9 @@ export function EmployeeReport({ report }: { report: EmployeeMetric[] }) {
                       </th>
                       <td className="px-4 py-3">{number.format(row.newAssignments)}</td>
                       <td className="px-4 py-3">{number.format(row.openPicks)}</td>
-                      <td className="px-4 py-3 font-semibold">{number.format(opportunities)}</td>
+                      <td className="px-4 py-3">{number.format(row.calls)} / {number.format(opportunities)} ({row.callRate}%)</td>
+                      <td className="px-4 py-3">{number.format(row.quotes)} / {number.format(opportunities)} ({row.quoteRate}%)</td>
+                      <td className="px-4 py-3">{row.firstContactMinutes === null ? "미집계" : `${number.format(row.firstContactMinutes)}분`}</td>
                       <td className="px-4 py-3">{number.format(row.contracts)}</td>
                       <td className="px-4 py-3">{row.contractRate}%</td>
                       <td className="px-4 py-3">{number.format(row.contributionMargin)}원</td>

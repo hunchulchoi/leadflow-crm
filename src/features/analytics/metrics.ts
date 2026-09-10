@@ -53,4 +53,22 @@ export function buildMediaMetrics(rows: MediaLeadMetricInput[], spendByMedia: Re
   }).sort((left, right) => right.contracts - left.contracts || left.media.localeCompare(right.media));
 }
 
-export function buildEmployeeMetrics(rows: { userId: string; name: string; assignmentType: "AUTO" | "OPEN_PICK"; completedContracts: { contributionMargin: number | null }[] }[]) { const grouped=new Map<string,{userId:string;name:string;newAssignments:number;openPicks:number;contracts:number;contributionMargin:number;contractRate:number}>(); for(const row of rows){const m=grouped.get(row.userId)??{userId:row.userId,name:row.name,newAssignments:0,openPicks:0,contracts:0,contributionMargin:0,contractRate:0};if(row.assignmentType==="AUTO")m.newAssignments+=1;else m.openPicks+=1;m.contracts+=row.completedContracts.length;for(const c of row.completedContracts)m.contributionMargin+=c.contributionMargin??0;grouped.set(row.userId,m);}return[...grouped.values()].map(m=>({...m,contractRate:m.newAssignments+m.openPicks?Number((m.contracts/(m.newAssignments+m.openPicks)*100).toFixed(1)):0})).sort((a,b)=>b.contracts-a.contracts||a.name.localeCompare(b.name));}
+export function buildEmployeeMetrics(rows: { userId: string; name: string; assignmentType: "AUTO" | "OPEN_PICK"; assignedAt?: Date; completedContracts: { contributionMargin: number | null }[]; consultations?: { type: string; occurredAt: Date }[] }[]) {
+  const grouped = new Map<string, { userId: string; name: string; newAssignments: number; openPicks: number; calls: number; quotes: number; contracts: number; contributionMargin: number; firstContactMinutes: number[] }>();
+  for (const row of rows) {
+    const metric = grouped.get(row.userId) ?? { userId: row.userId, name: row.name, newAssignments: 0, openPicks: 0, calls: 0, quotes: 0, contracts: 0, contributionMargin: 0, firstContactMinutes: [] };
+    if (row.assignmentType === "AUTO") metric.newAssignments += 1; else metric.openPicks += 1;
+    const consultations = row.consultations ?? [];
+    const firstContact = consultations.filter((event) => event.type === "CALL_SUCCESS" && (!row.assignedAt || event.occurredAt >= row.assignedAt)).sort((a, b) => a.occurredAt.getTime() - b.occurredAt.getTime())[0];
+    if (firstContact) { metric.calls += 1; if (row.assignedAt) metric.firstContactMinutes.push(Math.max(0, Math.round((firstContact.occurredAt.getTime() - row.assignedAt.getTime()) / 60_000))); }
+    if (consultations.some((event) => event.type === "QUOTE_SENT" && (!row.assignedAt || event.occurredAt >= row.assignedAt))) metric.quotes += 1;
+    metric.contracts += row.completedContracts.length;
+    for (const contract of row.completedContracts) metric.contributionMargin += contract.contributionMargin ?? 0;
+    grouped.set(row.userId, metric);
+  }
+  return [...grouped.values()].map((metric) => {
+    const opportunities = metric.newAssignments + metric.openPicks;
+    const average = metric.firstContactMinutes.length ? Math.round(metric.firstContactMinutes.reduce((sum, value) => sum + value, 0) / metric.firstContactMinutes.length) : null;
+    return { ...metric, firstContactMinutes: average, callRate: opportunities ? Number((metric.calls / opportunities * 100).toFixed(1)) : 0, quoteRate: opportunities ? Number((metric.quotes / opportunities * 100).toFixed(1)) : 0, contractRate: opportunities ? Number((metric.contracts / opportunities * 100).toFixed(1)) : 0 };
+  }).sort((left, right) => right.contracts - left.contracts || left.name.localeCompare(right.name));
+}
