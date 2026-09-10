@@ -9,6 +9,7 @@ import { ConsultationForm } from "@/components/leads/consultation-form";
 import { ContractForm } from "@/components/contracts/contract-form";
 import { ReassignForm } from "@/components/leads/reassign-form";
 import { prisma } from "@/lib/db";
+import { decryptContact, requireContactKeys } from "@/lib/crypto/contact-crypto";
 import { CONSULTATION_TYPE_LABELS, CONTRACT_STATUS_LABELS, LEAD_STATUS_LABELS, OPEN_POOL_EVENT_LABELS } from "@/lib/tokens";
 
 export const dynamic = "force-dynamic";
@@ -18,6 +19,10 @@ export default async function LeadDetailPage({ params }: { params: Promise<{ lea
   const { leadId } = await params;
   const lead = await getLeadWorkspace(leadId, user);
   if (!lead) notFound();
+  const contactKeys = requireContactKeys();
+  const phone = lead.contact ? decryptContact(lead.contact.encryptedPhone, contactKeys.encryptionKey) : null;
+  const email = lead.contact?.encryptedEmail ? decryptContact(lead.contact.encryptedEmail, contactKeys.encryptionKey) : null;
+  const firstSource = lead.sources.find((source) => source.isFirstTouch);
   const assignees = user.role === "ADMIN" ? await prisma.user.findMany({ where: { role: "SALES_REP", isActive: true }, orderBy: [{ isWorking: "desc" }, { name: "asc" }], select: { id: true, name: true, isWorking: true } }) : [];
   const events: TimelineEvent[] = [
     ...lead.assignments.map((event) => ({ id: `assignment-${event.id}`, occurredAt: event.occurredAt, title: "담당자 배정", detail: `${event.assignee.name}${event.reason ? ` · ${event.reason}` : ""}`, actorName: event.actorId ? undefined : null })),
@@ -32,13 +37,17 @@ export default async function LeadDetailPage({ params }: { params: Promise<{ lea
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
             <h2 className="text-xl font-bold text-slate-900">{lead.contact?.name ?? "이름 미입력"}</h2>
-            <p className="mt-1 text-sm text-slate-600">{lead.vehicle?.carModel ?? "문의 차량 미입력"} · 최초 유입 {lead.sources.find((source) => source.isFirstTouch)?.media ?? "-"}</p>
+            <p className="mt-1 text-sm text-slate-600">{lead.vehicle?.carModel ?? "문의 차량 미입력"} · 최초 유입 {firstSource?.media ?? "-"}</p>
             <p className="mt-2 text-xs tabular-nums text-slate-600">{lead.id}</p>
           </div>
           <span className="rounded-full bg-slate-100 px-3 py-1.5 text-sm text-slate-700">{LEAD_STATUS_LABELS[lead.status] ?? lead.status}</span>
         </div>
-        <dl className="mt-5 grid gap-4 border-t border-slate-200 pt-4 text-sm sm:grid-cols-3">
+        <dl className="mt-5 grid gap-4 border-t border-slate-200 pt-4 text-sm sm:grid-cols-2 lg:grid-cols-3">
           <div><dt className="text-slate-600">현재 담당</dt><dd className="mt-1 font-semibold">{lead.assignedUser?.name ?? "미배정"}</dd></div>
+          <div><dt className="text-slate-600">연락처</dt><dd className="mt-1 font-semibold tabular-nums">{phone ?? "미입력"}</dd></div>
+          <div><dt className="text-slate-600">이메일</dt><dd className="mt-1 break-all font-semibold">{email ?? "미입력"}</dd></div>
+          <div><dt className="text-slate-600">캠페인</dt><dd className="mt-1 font-semibold">{firstSource?.campaign ?? "미입력"}</dd></div>
+          <div><dt className="text-slate-600">광고 소재</dt><dd className="mt-1 font-semibold">{firstSource?.creative ?? "미입력"}</dd></div>
           <div><dt className="text-slate-600">오픈DB 회차</dt><dd className="mt-1 font-semibold">{lead.openPoolRound}회</dd></div>
           <div><dt className="text-slate-600">다음 연락 (한국시간)</dt><dd className="mt-1 font-semibold">{lead.nextActionAt?.toLocaleString("ko-KR", { timeZone: "Asia/Seoul" }) ?? "미정"}</dd></div>
         </dl>

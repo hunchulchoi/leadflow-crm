@@ -64,7 +64,7 @@ export async function getLeadWorkspace(leadId: string, actor: SessionUser) {
   const lead = await prisma.lead.findUnique({
     where: { id: leadId },
     include: {
-      contact: { select: { name: true } },
+      contact: { select: { name: true, encryptedPhone: true, encryptedEmail: true } },
       vehicle: true,
       sources: { orderBy: { createdAt: "asc" } },
       assignedUser: { select: { name: true } },
