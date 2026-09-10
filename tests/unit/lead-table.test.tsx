@@ -28,9 +28,15 @@ describe("lead grid", () => {
     render(<LeadGrid initialPage={initialPage} />);
     fireEvent.change(screen.getByLabelText("리드 검색"), { target: { value: "쏘나타" } });
     fireEvent.change(screen.getByLabelText("상태 필터"), { target: { value: "ASSIGNED" } });
+    fireEvent.change(screen.getByLabelText("문의 차량 필터"), { target: { value: "그랜저" } });
+    fireEvent.change(screen.getByLabelText("최초 유입 필터"), { target: { value: "네이버" } });
+    fireEvent.change(screen.getByLabelText("현재 담당 필터"), { target: { value: "김영업" } });
     await waitFor(() => expect(fetchMock).toHaveBeenCalled());
     expect(String(fetchMock.mock.calls.at(-1)?.[0])).toContain("q=%EC%8F%98%EB%82%98%ED%83%80");
     expect(String(fetchMock.mock.calls.at(-1)?.[0])).toContain("status=ASSIGNED");
+    expect(String(fetchMock.mock.calls.at(-1)?.[0])).toContain("vehicle=%EA%B7%B8%EB%9E%9C%EC%A0%80");
+    expect(String(fetchMock.mock.calls.at(-1)?.[0])).toContain("media=%EB%84%A4%EC%9D%B4%EB%B2%84");
+    expect(String(fetchMock.mock.calls.at(-1)?.[0])).toContain("assignee=%EA%B9%80%EC%98%81%EC%97%85");
     await waitFor(() => expect(screen.getByText("조건에 맞는 리드가 없습니다.")).toBeTruthy());
   });
 });

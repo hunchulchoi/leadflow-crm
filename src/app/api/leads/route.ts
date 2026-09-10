@@ -13,7 +13,7 @@ export async function GET(request: Request) {
   const user = await getRequestUser(request);
   if (!user) return NextResponse.json({ error: "인증이 필요합니다." }, { status: 401 });
   const { searchParams } = new URL(request.url);
-  const result = await listVisibleLeadPage({ query: searchParams.get("q")?.slice(0, 100), status: searchParams.get("status") ?? undefined, sort: searchParams.get("sort") ?? undefined, desc: searchParams.get("desc") !== "false", page: integer(searchParams.get("page"), 0), pageSize: integer(searchParams.get("pageSize"), 25) }, user);
+  const result = await listVisibleLeadPage({ query: searchParams.get("q")?.slice(0, 100), status: searchParams.get("status") ?? undefined, vehicle: searchParams.get("vehicle")?.slice(0, 100), media: searchParams.get("media")?.slice(0, 100), assignee: searchParams.get("assignee")?.slice(0, 100), sort: searchParams.get("sort") ?? undefined, desc: searchParams.get("desc") !== "false", page: integer(searchParams.get("page"), 0), pageSize: integer(searchParams.get("pageSize"), 25) }, user);
   return NextResponse.json(result);
 }
 

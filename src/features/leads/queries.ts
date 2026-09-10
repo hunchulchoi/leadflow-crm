@@ -27,7 +27,7 @@ export async function listVisibleLeads(filters: { query?: string; status?: strin
 const gridSorts = ["createdAt", "customer", "vehicle", "assignee", "status"] as const;
 type GridSort = (typeof gridSorts)[number];
 
-export async function listVisibleLeadPage(filters: { query?: string; status?: string; sort?: string; desc?: boolean; page?: number; pageSize?: number }, actor: SessionUser) {
+export async function listVisibleLeadPage(filters: { query?: string; status?: string; vehicle?: string; media?: string; assignee?: string; sort?: string; desc?: boolean; page?: number; pageSize?: number }, actor: SessionUser) {
   const page = Math.max(0, Math.floor(filters.page ?? 0));
   const pageSize = Math.min(50, Math.max(10, Math.floor(filters.pageSize ?? 25)));
   const where: Prisma.LeadWhereInput = actor.role === "ADMIN" ? {} : { assignedUserId: actor.id };
@@ -38,6 +38,20 @@ export async function listVisibleLeadPage(filters: { query?: string; status?: st
     else if (search.kind === "choseong") where.OR = [{ contact: { is: { nameChoseong: { contains: search.value } } } }, { vehicle: { is: { carModelChoseong: { contains: search.value } } } }];
     else where.OR = [{ contact: { is: { nameSearch: { contains: search.value } } } }, { vehicle: { is: { carModelSearch: { contains: search.value } } } }];
   }
+  const scopedFilters: Prisma.LeadWhereInput[] = [];
+  if (filters.vehicle?.trim()) {
+    const vehicleSearch = normalizeHangulSearchQuery(filters.vehicle);
+    scopedFilters.push({
+      vehicle: {
+        is: vehicleSearch.kind === "choseong"
+          ? { carModelChoseong: { contains: vehicleSearch.value } }
+          : { carModelSearch: { contains: vehicleSearch.value } },
+      },
+    });
+  }
+  if (filters.media?.trim()) scopedFilters.push({ sources: { some: { isFirstTouch: true, media: { contains: filters.media.trim(), mode: "insensitive" } } } });
+  if (filters.assignee?.trim()) scopedFilters.push({ assignedUser: { is: { name: { contains: filters.assignee.trim(), mode: "insensitive" } } } });
+  if (scopedFilters.length) where.AND = scopedFilters;
   const sort = gridSorts.includes(filters.sort as GridSort) ? filters.sort as GridSort : "createdAt";
   const direction = filters.desc === false ? "asc" : "desc";
   const orderBy: Prisma.LeadOrderByWithRelationInput = sort === "customer" ? { contact: { name: direction } } : sort === "vehicle" ? { vehicle: { carModel: direction } } : sort === "assignee" ? { assignedUser: { name: direction } } : { [sort]: direction };
