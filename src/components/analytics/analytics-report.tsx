@@ -14,7 +14,9 @@ export function AnalyticsReport({ report }: { report: Report }) {
   const totalSpend = report.rows.reduce((sum, row) => sum + (row.spend ?? 0), 0);
   const totalContracts = report.rows.reduce((sum, row) => sum + row.contracts, 0);
   const totalLeads = report.leads.length;
+  const missingSpend = report.rows.filter((row) => row.spend === null);
   return <div className="space-y-6">
+    {missingSpend.length > 0 && <p role="alert" className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">광고비 미입력 매체: {missingSpend.map((row) => row.media).join(", ")}. CPL·CPA는 계산할 수 없습니다.</p>}
     <section aria-label="광고비 핵심 지표" className="grid gap-3 sm:grid-cols-3">
       <div className="rounded-xl border border-slate-200 bg-white p-4"><p className="text-xs font-semibold text-slate-600">입력 광고비</p><p className="mt-2 text-2xl font-bold tabular-nums text-slate-900">{money(totalSpend)}</p><p className="mt-1 text-xs text-slate-600">선택 월 매체·캠페인 입력 합계</p></div>
       <div className="rounded-xl border border-slate-200 bg-white p-4"><p className="text-xs font-semibold text-slate-600">완료 계약</p><p className="mt-2 text-2xl font-bold tabular-nums text-slate-900">{totalContracts}건</p><p className="mt-1 text-xs text-slate-600">취소 계약은 제외합니다.</p></div>
