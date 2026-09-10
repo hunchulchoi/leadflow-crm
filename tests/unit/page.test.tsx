@@ -15,13 +15,13 @@ describe("HomePage", () => {
   it("renders Korean application shell and uses the authenticated user role", async () => {
     render(await HomePage());
 
-    expect(screen.getByText("파이프라인 요약")).toBeDefined();
-    expect(screen.getByText("LeadFlow CRM에 오신 것을 환영합니다")).toBeDefined();
+    expect(screen.getAllByText("대시보드").length).toBeGreaterThan(0);
+    expect(screen.getByText("오늘의 영업 현황")).toBeDefined();
     expect(screen.getByText("신규 리드")).toBeDefined();
     expect(screen.getByText("유효 통화")).toBeDefined();
     expect(screen.getByText("견적 발송")).toBeDefined();
-    expect(screen.getByText("계약 완료")).toBeDefined();
-    expect(screen.getByText("합성 데이터 (Synthetic)")).toBeDefined();
+    expect(screen.getByText("완료 계약")).toBeDefined();
+    expect(screen.getByText("오늘·내일 연락할 리드")).toBeDefined();
     expect(screen.getAllByText("영업 이영희")).toHaveLength(2);
     expect(screen.queryByText("관리자 설정")).toBeNull();
   });
