@@ -308,6 +308,19 @@ model AdSpend {
   @@index([media, yearMonth])
 }
 
+model MarketingSource {
+  id        String   @id @default(cuid())
+  media     String
+  campaign  String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  createdById String?
+  updatedById String?
+
+  @@unique([media, campaign])
+  @@index([media])
+}
+
 model AuditLog {
   id          String   @id @default(cuid())
   actorId     String?

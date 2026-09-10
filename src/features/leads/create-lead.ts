@@ -49,6 +49,14 @@ export async function createLead(
     const duplicateCandidates = await findDuplicateLeadIds(tx, phone.phoneHash);
     const leadId = await nextLeadId(tx);
 
+    if (input.source.campaign) {
+      await tx.marketingSource.upsert({
+        where: { media_campaign: { media: input.source.media, campaign: input.source.campaign } },
+        create: { media: input.source.media, campaign: input.source.campaign, createdById: actor.id, updatedById: actor.id },
+        update: { updatedById: actor.id },
+      });
+    }
+
     await tx.lead.create({
       data: {
         id: leadId,
