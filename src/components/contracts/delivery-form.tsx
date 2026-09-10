@@ -20,10 +20,10 @@ export function DeliveryForm({ contractId }: { contractId: string }) {
     } catch { setError("연결을 확인한 뒤 출고 상태를 새로 조회해 주세요."); }
     finally { busy.current = false; setPending(false); }
   }
-  if (saved) return <p role="status" className="text-sm text-teal-800">출고 완료를 저장했습니다.</p>;
+  if (saved) return <p role="status" className="text-sm text-[#3641c9]">출고 완료를 저장했습니다.</p>;
   return <form onSubmit={submit} className="space-y-3">
     <label className="block text-sm text-slate-700">출고 완료일<input required name="date" type="date" className="mt-1 block min-h-11 rounded-lg border border-slate-300 bg-white px-3" /></label>
     {error && <p role="alert" className="text-sm text-rose-800">{error}</p>}
-    <button disabled={pending} className="min-h-11 rounded-lg bg-teal-700 px-4 text-sm font-semibold text-white hover:bg-teal-800 disabled:opacity-60">{pending ? "저장 중…" : "출고 완료 처리"}</button>
+    <button disabled={pending} className="min-h-11 rounded-lg bg-[#465fff] px-4 text-sm font-semibold text-white hover:bg-[#3641c9] disabled:opacity-60">{pending ? "저장 중…" : "출고 완료 처리"}</button>
   </form>;
 }

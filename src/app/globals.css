@@ -2,16 +2,16 @@
 
 @layer base {
   :root {
-    --background: #f8fafc;
-    --foreground: #0f172a;
+    --background: #f9fafb;
+    --foreground: #1d2939;
     --card: #ffffff;
     --card-foreground: #0f172a;
-    --primary: #1e3a8a;
+    --primary: #465fff;
     --primary-foreground: #ffffff;
-    --muted: #f1f5f9;
-    --muted-foreground: #64748b;
-    --border: #e2e8f0;
-    --ring: #2563eb;
+    --muted: #f9fafb;
+    --muted-foreground: #667085;
+    --border: #e4e7ec;
+    --ring: #465fff;
   }
 
   * {
@@ -27,6 +27,15 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
+
+  ::selection {
+    background: color-mix(in srgb, var(--primary) 15%, white);
+    color: var(--primary);
+  }
+
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-thumb { border: 3px solid var(--background); border-radius: 999px; background: color-mix(in srgb, var(--muted-foreground) 35%, white); }
+  ::-webkit-scrollbar-thumb:hover { background: var(--muted-foreground); }
 
   /* Accessible focus indicators */
   :focus-visible {

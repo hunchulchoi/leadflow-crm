@@ -51,8 +51,8 @@ export function ConsultationForm({ leadId, version }: { leadId: string; version:
         <textarea name="memo" maxLength={4000} rows={3} className="mt-2 w-full rounded-lg border border-slate-300 bg-white p-3" />
       </label>
       {error && <p role="alert" className="text-sm text-rose-800">{error}</p>}
-      {message && <p role="status" className="text-sm text-teal-800">{message}</p>}
-      <button disabled={pending} className="min-h-11 rounded-lg bg-teal-700 px-4 text-sm font-semibold text-white hover:bg-teal-800 disabled:opacity-60">{pending ? "저장 중…" : "상담 저장"}</button>
+      {message && <p role="status" className="text-sm text-[#3641c9]">{message}</p>}
+      <button disabled={pending} className="min-h-11 rounded-lg bg-[#465fff] px-4 text-sm font-semibold text-white hover:bg-[#3641c9] disabled:opacity-60">{pending ? "저장 중…" : "상담 저장"}</button>
     </form>
   </section>;
 }

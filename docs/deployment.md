@@ -27,6 +27,21 @@ docker compose logs -f app
 
 컨테이너 시작 시 `prisma migrate deploy`가 실행된 뒤 Next.js 서버가 시작됩니다. Traefik은 `leadflow-demo.devfor.link` HTTPS 요청을 컨테이너 3000번 포트로 전달합니다.
 
+### 한글·초성 검색 데이터 백필
+
+신규 수기 리드는 등록 시 고객명과 차량명의 정규화 문자열·초성 문자열을 자동 저장합니다. 한글 검색 마이그레이션 전에 생성된 기존 리드는 이 검색 컬럼이 비어 있을 수 있으므로, 배포 후 한 번만 아래 스크립트를 실행합니다.
+
+```bash
+docker cp scripts/backfill-hangul-search.ts leadflow-crm-app-1:/app/backfill-hangul-search.ts
+docker exec leadflow-crm-app-1 npx tsx /app/backfill-hangul-search.ts
+```
+
+스크립트는 빈 `nameSearch`·`nameChoseong` 및 `carModelSearch`·`carModelChoseong`만 채우며, 원본 고객명·차량명·연락처는 변경하지 않습니다. 실행 후 빈 컬럼이 없는지 확인합니다.
+
+```bash
+docker exec postgres psql -U postgres -d 'lead-flow' -At -F $'\t' -c "select (select count(*) from \"LeadContact\" where \"nameSearch\" = '' or \"nameChoseong\" = ''), (select count(*) from \"LeadVehicle\" where \"carModelSearch\" = '' or \"carModelChoseong\" = '');"
+```
+
 ### 점검과 롤백
 
 ```bash

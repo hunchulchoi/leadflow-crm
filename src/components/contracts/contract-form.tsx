@@ -54,8 +54,8 @@ export function ContractForm({ leadId }: { leadId: string }) {
         <label className="text-sm font-medium text-slate-800">기여이익<input aria-label="기여이익" name="contributionMargin" inputMode="numeric" min="0" step="1" type="number" className="mt-2 min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3" /></label>
       </div>
       {error && <p role="alert" className="text-sm text-rose-800">{error}</p>}
-      {message && <p role="status" className="text-sm text-teal-800">{message}</p>}
-      <button disabled={pending} className="min-h-11 rounded-lg bg-teal-700 px-4 text-sm font-semibold text-white hover:bg-teal-800 disabled:opacity-60">{pending ? "저장 중…" : "계약 저장"}</button>
+      {message && <p role="status" className="text-sm text-[#3641c9]">{message}</p>}
+      <button disabled={pending} className="min-h-11 rounded-lg bg-[#465fff] px-4 text-sm font-semibold text-white hover:bg-[#3641c9] disabled:opacity-60">{pending ? "저장 중…" : "계약 저장"}</button>
     </form>
   </section>;
 }

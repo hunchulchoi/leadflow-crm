@@ -35,7 +35,7 @@ export function OpenPoolList({ leads }: { leads: OpenLeadPreview[] }) {
             <p className="text-sm text-slate-700">{lead.media} · 오픈 {lead.round}회차 · {lead.reason}</p>
             <p className="text-xs tabular-nums text-slate-600">등록 {lead.registeredAt} · {lead.id}</p>
           </div>
-          <button type="button" disabled={pending !== null} onClick={() => pick(lead.id)} className="min-h-11 shrink-0 rounded-lg bg-teal-700 px-4 text-sm font-semibold text-white hover:bg-teal-800 disabled:cursor-wait disabled:opacity-60">
+          <button type="button" disabled={pending !== null} onClick={() => pick(lead.id)} className="min-h-11 shrink-0 rounded-lg bg-[#465fff] px-4 text-sm font-semibold text-white hover:bg-[#3641c9] disabled:cursor-wait disabled:opacity-60">
             {pending === lead.id ? "획득 중…" : "이 리드 획득"}
           </button>
         </li>)}

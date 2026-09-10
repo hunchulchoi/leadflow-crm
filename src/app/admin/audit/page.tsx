@@ -34,7 +34,7 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
           <input name="from" aria-label="시작일" type="date" defaultValue={filters.from} className="min-h-11 rounded-lg border border-slate-300 px-3" />
           <input name="to" aria-label="종료일" type="date" defaultValue={filters.to} className="min-h-11 rounded-lg border border-slate-300 px-3" />
           <div className="flex gap-2">
-            <button className="min-h-11 rounded-lg bg-teal-700 px-4 text-sm font-semibold text-white hover:bg-teal-800">필터 적용</button>
+            <button className="min-h-11 rounded-lg bg-[#465fff] px-4 text-sm font-semibold text-white hover:bg-[#3641c9]">필터 적용</button>
             {hasFilters && <a href="/admin/audit" className="inline-flex min-h-11 items-center rounded-lg border border-slate-300 px-4 text-sm font-semibold text-slate-700 hover:bg-slate-50">초기화</a>}
           </div>
         </form>

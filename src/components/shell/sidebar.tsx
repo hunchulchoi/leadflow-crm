@@ -35,7 +35,7 @@ interface NavItem {
 }
 
 const NAV_ITEMS: NavItem[] = [
-  { name: "대시보드", href: "/dashboard", icon: LayoutDashboard },
+  { name: "대시보드", href: "/", icon: LayoutDashboard },
   { name: "리드 관리", href: "/leads", icon: Users },
   { name: "오늘의 상담", href: "/today", icon: CalendarCheck },
   { name: "오픈DB", href: "/open-pool", icon: Database },
@@ -50,26 +50,31 @@ export function Sidebar({ user, currentPath = "", className = "" }: SidebarProps
 
   return (
     <aside
-      className={`w-64 bg-white border-r border-slate-200 flex flex-col justify-between shrink-0 select-none ${className}`}
+      className={`w-[280px] shrink-0 select-none flex-col justify-between border-r border-slate-200 bg-white ${className}`}
       aria-label="주 내비게이션"
     >
       <div>
         {/* Brand Header */}
-        <div className="h-16 px-6 border-b border-slate-100 flex items-center gap-3">
-          <LogoMark size={32} />
+        <div className="flex h-[72px] items-center gap-3 border-b border-slate-100 px-6">
+          <div className="rounded-xl bg-[#465fff] p-1.5 shadow-[0_4px_10px_rgba(70,95,255,0.2)]"><LogoMark size={26} /></div>
           <div>
-            <span className="font-bold text-slate-900 tracking-tight text-base block">
+            <span className="block text-base font-bold tracking-tight text-slate-900">
               LeadFlow CRM
             </span>
-            <span className="text-xs text-slate-500 block leading-none">
+            <span className="block text-xs leading-none text-slate-500">
               영업 파이프라인 관리
             </span>
           </div>
         </div>
 
         {/* Navigation Items */}
-        <nav className="p-3 space-y-1">
-          {visibleItems.map((item) => {
+        <nav className="space-y-7 p-4">
+          {([false, true] as const).map((adminOnly) => {
+            const groupItems = visibleItems.filter((item) => Boolean(item.adminOnly) === adminOnly);
+            if (!groupItems.length) return null;
+            return <div key={String(adminOnly)}>
+              <p className="mb-3 px-3 text-xs font-semibold tracking-[0.08em] text-slate-400">{adminOnly ? "분석 및 관리" : "업무"}</p>
+              <div className="space-y-1">{groupItems.map((item) => {
             const Icon = item.icon;
             const isActive =
               currentPath === item.href ||
@@ -79,43 +84,45 @@ export function Sidebar({ user, currentPath = "", className = "" }: SidebarProps
               <Link
                 key={item.href}
                 href={item.href}
-                className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${
+                className={`flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm font-medium transition-colors ${
                   isActive
-                    ? "bg-blue-50 text-blue-700 font-semibold shadow-xs"
+                    ? "bg-[#eef2ff] font-semibold text-[#465fff]"
                     : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
                 }`}
               >
                 <Icon
-                  className={`w-4 h-4 shrink-0 ${
-                    isActive ? "text-blue-600" : "text-slate-400"
+                  className={`size-[18px] shrink-0 ${
+                    isActive ? "text-[#465fff]" : "text-slate-400"
                   }`}
                 />
                 <span>{item.name}</span>
               </Link>
             );
+              })}</div>
+            </div>;
           })}
         </nav>
       </div>
 
       {/* User Footer Profile */}
-      <div className="p-4 border-t border-slate-100 bg-slate-50/50">
+      <div className="m-4 rounded-xl border border-slate-200 bg-slate-50 p-3">
         <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-full bg-slate-200 flex items-center justify-center text-slate-600 font-medium text-xs shrink-0">
+          <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-[#eef2ff] text-xs font-medium text-[#465fff]">
             {user.role === "ADMIN" ? (
-              <Shield className="w-4 h-4 text-blue-600" />
+              <Shield className="size-4 text-[#465fff]" />
             ) : (
               <UserCheck className="w-4 h-4 text-slate-600" />
             )}
           </div>
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-1.5">
-              <span className="text-sm font-medium text-slate-900 truncate">
+              <span className="truncate text-sm font-medium text-slate-900">
                 {user.name}
               </span>
               <span
-                className={`text-[10px] font-semibold px-1.5 py-0.5 rounded-full ${
+                className={`rounded-full px-1.5 py-0.5 text-xs font-semibold ${
                   user.role === "ADMIN"
-                    ? "bg-blue-100 text-blue-700 border border-blue-200"
+                    ? "border border-[#c7d2fe] bg-[#eef2ff] text-[#465fff]"
                     : "bg-slate-200 text-slate-700"
                 }`}
               >

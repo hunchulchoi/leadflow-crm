@@ -1,4 +1,5 @@
 import React from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { AppShell } from "@/components/shell/app-shell";
 import {
@@ -11,24 +12,21 @@ import {
   ArrowRight,
 } from "lucide-react";
 import { CHART_COLORS } from "@/lib/tokens";
+import { requireUser } from "@/features/auth/require-user";
 
-export default function HomePage() {
-  // Temporary demo user until Auth.js credential sessions are integrated in Task 3
-  const demoUser = {
-    id: "demo-admin",
-    name: "홍길동",
-    email: "admin@leadflow.kr",
-    role: "ADMIN" as const,
-  };
+export const dynamic = "force-dynamic";
+
+export default async function HomePage() {
+  const user = await requireUser();
 
   return (
     <AppShell
-      user={demoUser}
+      user={user}
       currentPath="/"
       headerTitle="파이프라인 요약"
       headerAction={
         <div className="flex items-center gap-2">
-          <span className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium bg-amber-50 text-amber-800 border border-amber-200">
+          <span className="inline-flex items-center rounded border border-amber-200 bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-800">
             합성 데이터 (Synthetic)
           </span>
         </div>
@@ -38,9 +36,9 @@ export default function HomePage() {
         {/* Intro banner */}
         <section
           aria-labelledby="overview-title"
-          className="bg-white p-6 rounded-xl border border-slate-200 shadow-2xs"
+          className="grid overflow-hidden rounded-xl border border-slate-200 bg-white md:grid-cols-2"
         >
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div className="flex flex-col justify-center p-6 md:p-8">
             <div>
               <h2
                 id="overview-title"
@@ -56,12 +54,22 @@ export default function HomePage() {
             <div className="flex items-center gap-2">
               <Link
                 href="/today"
-                className="inline-flex items-center gap-1.5 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium rounded-lg shadow-xs transition-colors min-h-[44px]"
+                className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#465fff] hover:bg-[#3641c9] text-white text-sm font-medium rounded-lg shadow-xs transition-colors min-h-[44px]"
               >
                 <CalendarCheck className="w-4 h-4" />
                 오늘의 상담 바로가기
               </Link>
             </div>
+          </div>
+          <div className="relative order-first min-h-56 bg-slate-100 md:order-last md:min-h-[280px]">
+            <Image
+              src="/images/sales-consultation-showroom.png"
+              alt="자동차 전시장에서 상담 중인 영업사원과 고객"
+              fill
+              priority
+              sizes="(min-width: 768px) 50vw, 100vw"
+              className="object-cover object-[65%_center]"
+            />
           </div>
         </section>
 
@@ -93,7 +101,7 @@ export default function HomePage() {
                 </span>
                 <span className="text-xs text-slate-500">건</span>
               </div>
-              <p className="text-[11px] text-slate-500 mt-1">최초 유입 매체 귀속</p>
+              <p className="mt-1 text-xs text-slate-500">최초 유입 매체 귀속</p>
             </div>
 
             {/* KPI 2: 유효 통화 */}
@@ -112,7 +120,7 @@ export default function HomePage() {
                 </span>
                 <span className="text-xs text-slate-500">건</span>
               </div>
-              <p className="text-[11px] text-slate-500 mt-1">통화 성공 고유 리드</p>
+              <p className="mt-1 text-xs text-slate-500">통화 성공 고유 리드</p>
             </div>
 
             {/* KPI 3: 견적 발송 */}
@@ -131,7 +139,7 @@ export default function HomePage() {
                 </span>
                 <span className="text-xs text-slate-500">건</span>
               </div>
-              <p className="text-[11px] text-slate-500 mt-1">상담 진행 견적 제출</p>
+              <p className="mt-1 text-xs text-slate-500">상담 진행 견적 제출</p>
             </div>
 
             {/* KPI 4: 계약 완료 */}
@@ -150,7 +158,7 @@ export default function HomePage() {
                 </span>
                 <span className="text-xs text-slate-500">건</span>
               </div>
-              <p className="text-[11px] text-slate-500 mt-1">계약 담당자 실적 귀속</p>
+              <p className="mt-1 text-xs text-slate-500">계약 담당자 실적 귀속</p>
             </div>
           </div>
         </section>
@@ -164,13 +172,13 @@ export default function HomePage() {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <Link
               href="/leads"
-              className="group p-4 bg-white rounded-xl border border-slate-200 hover:border-blue-400 hover:shadow-xs transition-all flex flex-col justify-between min-h-[110px]"
+              className="group p-4 bg-white rounded-xl border border-slate-200 hover:border-[#8091ff] hover:shadow-xs transition-all flex flex-col justify-between min-h-[110px]"
             >
               <div className="flex items-center justify-between">
-                <div className="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center">
+                <div className="w-8 h-8 rounded-lg bg-[#eef2ff] text-[#465fff] flex items-center justify-center">
                   <Users className="w-4 h-4" />
                 </div>
-                <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-blue-600 group-hover:translate-x-0.5 transition-all" />
+                <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-[#465fff] group-hover:translate-x-0.5 transition-all" />
               </div>
               <div>
                 <h4 className="font-semibold text-slate-900 text-sm">리드 관리</h4>
@@ -180,13 +188,13 @@ export default function HomePage() {
 
             <Link
               href="/today"
-              className="group p-4 bg-white rounded-xl border border-slate-200 hover:border-blue-400 hover:shadow-xs transition-all flex flex-col justify-between min-h-[110px]"
+              className="group p-4 bg-white rounded-xl border border-slate-200 hover:border-[#8091ff] hover:shadow-xs transition-all flex flex-col justify-between min-h-[110px]"
             >
               <div className="flex items-center justify-between">
-                <div className="w-8 h-8 rounded-lg bg-teal-50 text-teal-600 flex items-center justify-center">
+                <div className="w-8 h-8 rounded-lg bg-[#eef2ff] text-[#465fff] flex items-center justify-center">
                   <Clock className="w-4 h-4" />
                 </div>
-                <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-teal-600 group-hover:translate-x-0.5 transition-all" />
+                <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-[#465fff] group-hover:translate-x-0.5 transition-all" />
               </div>
               <div>
                 <h4 className="font-semibold text-slate-900 text-sm">오늘의 상담</h4>
@@ -196,7 +204,7 @@ export default function HomePage() {
 
             <Link
               href="/open-pool"
-              className="group p-4 bg-white rounded-xl border border-slate-200 hover:border-blue-400 hover:shadow-xs transition-all flex flex-col justify-between min-h-[110px]"
+              className="group p-4 bg-white rounded-xl border border-slate-200 hover:border-[#8091ff] hover:shadow-xs transition-all flex flex-col justify-between min-h-[110px]"
             >
               <div className="flex items-center justify-between">
                 <div className="w-8 h-8 rounded-lg bg-orange-50 text-orange-600 flex items-center justify-center">
@@ -212,7 +220,7 @@ export default function HomePage() {
 
             <Link
               href="/contracts"
-              className="group p-4 bg-white rounded-xl border border-slate-200 hover:border-blue-400 hover:shadow-xs transition-all flex flex-col justify-between min-h-[110px]"
+              className="group p-4 bg-white rounded-xl border border-slate-200 hover:border-[#8091ff] hover:shadow-xs transition-all flex flex-col justify-between min-h-[110px]"
             >
               <div className="flex items-center justify-between">
                 <div className="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">
@@ -231,7 +239,7 @@ export default function HomePage() {
         {/* Operating Guarantees / Principles info */}
         <section className="p-4 bg-slate-100 rounded-xl text-xs text-slate-600 space-y-1.5 border border-slate-200">
           <div className="font-semibold text-slate-800 flex items-center gap-1.5">
-            <TrendingUp className="w-3.5 h-3.5 text-blue-600" />
+            <TrendingUp className="w-3.5 h-3.5 text-[#465fff]" />
             LeadFlow 감사 및 귀속 보증 원칙
           </div>
           <ul className="list-disc list-inside space-y-0.5 text-slate-600">

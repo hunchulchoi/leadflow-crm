@@ -85,3 +85,41 @@ export const ROLE_LABELS = {
   ADMIN: "관리자",
   SALES_REP: "영업사원",
 } as const;
+
+export const LEAD_STATUS_LABELS: Record<string, string> = {
+  NEW: "신규",
+  UNASSIGNED: "미배정",
+  ASSIGNED: "배정 완료",
+  IN_CONTACT: "상담 중",
+  QUOTE_SENT: "견적 발송",
+  OPEN_POOL: "오픈DB",
+  CONTRACTED: "계약 완료",
+  DELIVERED: "출고 완료",
+  CANCELLED: "취소",
+};
+
+export const CONSULTATION_TYPE_LABELS: Record<string, string> = {
+  CALL_ATTEMPT: "전화 시도",
+  CALL_SUCCESS: "통화 성공",
+  ABSENCE_1: "1차 부재",
+  ABSENCE_2: "2차 부재",
+  ABSENCE_3: "3차 부재",
+  CALLBACK_SCHEDULED: "재통화 예약",
+  QUOTE_SENT: "견적 발송",
+  IN_CONSULTATION: "상담 진행",
+  NO_INTEREST: "진행 의사 없음",
+  MEMO: "메모",
+};
+
+export const OPEN_POOL_EVENT_LABELS: Record<string, string> = {
+  AUTO_OPEN: "자동 전환",
+  MANUAL_OPEN: "수동 전환",
+  PICK: "Pick 완료",
+  REOPEN: "재오픈",
+};
+
+export const CONTRACT_STATUS_LABELS: Record<string, string> = {
+  IN_PROGRESS: "진행",
+  COMPLETED: "완료",
+  CANCELLED: "취소",
+};

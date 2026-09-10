@@ -28,7 +28,7 @@ export default async function OpenPoolPage({ searchParams }: { searchParams: Pro
     <div className="mb-6 space-y-2">
       <h2 className="text-xl font-bold text-slate-900">다시 상담할 고객 찾기</h2>
       <p className="text-sm text-slate-600">하루 최대 {quota.limit}건을 획득할 수 있습니다. 획득하면 내 담당 리드로 배정됩니다.</p>
-      <p className="text-sm font-semibold tabular-nums text-teal-800">오늘 {quota.used}건 획득 · 남은 한도 {quota.remaining}건</p>
+      <p className="text-sm font-semibold tabular-nums text-[#3641c9]">오늘 {quota.used}건 획득 · 남은 한도 {quota.remaining}건</p>
       <p className="text-xs text-slate-600">한국시간 자정 기준 · 조회 시점의 수치이며 최종 한도는 획득 시 확인합니다.</p>
       <p className="text-xs text-slate-600">대기순 100건씩 표시 · 개인정보는 획득 전 마스킹됩니다. 획득·재배정에 따라 목록이 바뀔 수 있습니다.</p>
     </div>

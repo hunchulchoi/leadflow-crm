@@ -22,50 +22,50 @@ export function LogoMark({ size = 32, className = "" }: LogoMarkProps) {
     >
       <defs>
         <linearGradient id="lfBgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stop-color="#090D1A" />
-          <stop offset="50%" stop-color="#111827" />
-          <stop offset="100%" stop-color="#1E293B" />
+          <stop offset="0%" stopColor="#090D1A" />
+          <stop offset="50%" stopColor="#111827" />
+          <stop offset="100%" stopColor="#1E293B" />
         </linearGradient>
         <radialGradient id="lfAmbient" cx="45%" cy="30%" r="65%">
-          <stop offset="0%" stop-color="#2563EB" stop-opacity="0.35" />
-          <stop offset="60%" stop-color="#06B6D4" stop-opacity="0.1" />
-          <stop offset="100%" stop-color="#090D1A" stop-opacity="0" />
+          <stop offset="0%" stopColor="#2563EB" stopOpacity="0.35" />
+          <stop offset="60%" stopColor="#06B6D4" stopOpacity="0.1" />
+          <stop offset="100%" stopColor="#090D1A" stopOpacity="0" />
         </radialGradient>
         <linearGradient id="lfBorder" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.7" />
-          <stop offset="40%" stop-color="#818CF8" stop-opacity="0.3" />
-          <stop offset="100%" stop-color="#22C55E" stop-opacity="0.5" />
+          <stop offset="0%" stopColor="#38BDF8" stopOpacity="0.7" />
+          <stop offset="40%" stopColor="#818CF8" stopOpacity="0.3" />
+          <stop offset="100%" stopColor="#22C55E" stopOpacity="0.5" />
         </linearGradient>
 
         <linearGradient id="lfFlowL" x1="0%" y1="100%" x2="100%" y2="0%">
-          <stop offset="0%" stop-color="#1D4ED8" />
-          <stop offset="45%" stop-color="#2563EB" />
-          <stop offset="85%" stop-color="#38BDF8" />
-          <stop offset="100%" stop-color="#E0F2FE" />
+          <stop offset="0%" stopColor="#1D4ED8" />
+          <stop offset="45%" stopColor="#2563EB" />
+          <stop offset="85%" stopColor="#38BDF8" />
+          <stop offset="100%" stopColor="#E0F2FE" />
         </linearGradient>
 
         <linearGradient id="lfFlowFTop" x1="0%" y1="0%" x2="100%" y2="0%">
-          <stop offset="0%" stop-color="#4F46E5" />
-          <stop offset="50%" stop-color="#06B6D4" />
-          <stop offset="100%" stop-color="#10B981" />
+          <stop offset="0%" stopColor="#4F46E5" />
+          <stop offset="50%" stopColor="#06B6D4" />
+          <stop offset="100%" stopColor="#10B981" />
         </linearGradient>
 
         <linearGradient id="lfFlowFMid" x1="0%" y1="0%" x2="100%" y2="0%">
-          <stop offset="0%" stop-color="#2563EB" />
-          <stop offset="50%" stop-color="#0284C7" />
-          <stop offset="100%" stop-color="#06B6D4" />
+          <stop offset="0%" stopColor="#2563EB" />
+          <stop offset="50%" stopColor="#0284C7" />
+          <stop offset="100%" stopColor="#06B6D4" />
         </linearGradient>
 
         <linearGradient id="lfSpark" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stop-color="#38BDF8" />
-          <stop offset="100%" stop-color="#FFFFFF" />
+          <stop offset="0%" stopColor="#38BDF8" />
+          <stop offset="100%" stopColor="#FFFFFF" />
         </linearGradient>
       </defs>
 
       {/* Squircle Shell */}
       <rect x="24" y="24" width="464" height="464" rx="108" fill="url(#lfBgGrad)" />
       <rect x="24" y="24" width="464" height="464" rx="108" fill="url(#lfAmbient)" />
-      <rect x="24" y="24" width="464" height="464" rx="108" fill="none" stroke="url(#lfBorder)" stroke-width="6" />
+      <rect x="24" y="24" width="464" height="464" rx="108" fill="none" stroke="url(#lfBorder)" strokeWidth="6" />
 
       {/* Monogram Graphics */}
       <g>
@@ -119,10 +119,10 @@ export function Logo({
             isDark ? "text-white" : "text-slate-900"
           }`}
         >
-          Lead<span className="text-blue-600">Flow</span>
+          Lead<span className="text-[#465fff]">Flow</span>
         </span>
         {showBadge && (
-          <span className="bg-blue-600 text-white text-[10px] font-bold px-1.5 py-0.5 rounded tracking-wide shadow-2xs">
+          <span className="rounded bg-[#465fff] px-1.5 py-0.5 text-xs font-bold tracking-wide text-white shadow-2xs">
             CRM
           </span>
         )}

@@ -10,6 +10,7 @@ import {
 } from "@prisma/client";
 import { prisma } from "../src/lib/db";
 import { hashPassword } from "../src/features/auth/session";
+import { cleanupDemoVolume, seedDemoVolume } from "./seed-volume";
 
 export const DEFAULT_SEED_PASSWORD = "leadflow2026!";
 
@@ -46,6 +47,7 @@ export async function main() {
   await prisma.lead.deleteMany({
     where: { id: { in: SEED_LEAD_IDS } },
   });
+  await cleanupDemoVolume(prisma);
 
   await prisma.importJob.deleteMany({
     where: { fileName: "202608_adspend_settlement.csv" },
@@ -65,7 +67,7 @@ export async function main() {
   await prisma.adSpend.deleteMany({
     where: {
       yearMonth: { in: ["2026-08", "2026-09"] },
-      media: { in: ["네이버", "카카오", "메타"] },
+      media: { in: ["네이버", "카카오", "메타", "틱톡"] },
     },
   });
 
@@ -231,6 +233,30 @@ export async function main() {
         campaign: "2026-쏘렌토-패밀리특가",
         amount: 3000000,
         notes: "9월 카카오 비즈보드 광고 집행비",
+      },
+      {
+        id: "ad_tiktok_202608_01",
+        yearMonth: "2026-08",
+        media: "틱톡",
+        campaign: "2026-숏폼-신차",
+        amount: 1800000,
+        notes: "8월 틱톡 스파클 광고비",
+      },
+      {
+        id: "ad_tiktok_202609_01",
+        yearMonth: "2026-09",
+        media: "틱톡",
+        campaign: "2026-숏폼-신차",
+        amount: 2200000,
+        notes: "9월 틱톡 스파클 광고비",
+      },
+      {
+        id: "ad_meta_202609_01",
+        yearMonth: "2026-09",
+        media: "메타",
+        campaign: "2026-제네시스-프리미엄",
+        amount: 3800000,
+        notes: "9월 인스타그램 스폰서드 피드 광고비",
       },
     ],
   });
@@ -926,6 +952,9 @@ export async function main() {
     },
   });
   console.log(`✅ Case 5B: No-ad-spend active lead created (${lead6.id})`);
+
+  const demoCount = await seedDemoVolume(prisma, [rep1, rep2, rep3]);
+  console.log(`📦 Demo volume seeded (${demoCount} synthetic leads).`);
 
   // 11. Seed Webhook Receipts and Import Jobs for completeness
   await prisma.webhookReceipt.createMany({
