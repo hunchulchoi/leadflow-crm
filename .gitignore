@@ -11,3 +11,6 @@ test-results/
 .git/
 *.log
 *.tsbuildinfo
+.git.broken.bak/
+.impeccable/
+.playwright-cli/

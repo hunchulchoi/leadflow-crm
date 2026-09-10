@@ -12,18 +12,22 @@ services:
       DB_PORT: "5432"
       S3_ENDPOINT: http://minio:9000
       NEXT_PUBLIC_APP_URL: https://leadflow-demo.devfor.link
-    restart: unless-stopped
+    restart: "no"
     networks:
       - traefik
       - postgres
       - minio
     labels:
+      sablier.enable: "true"
+      sablier.group: leadflow
       traefik.enable: "true"
+      traefik.docker.allownonrunning: "true"
       traefik.docker.network: traefik_default
       traefik.http.routers.leadflow.entrypoints: web,websecure
       traefik.http.routers.leadflow.rule: Host(`leadflow-demo.devfor.link`)
       traefik.http.routers.leadflow.service: leadflow
       traefik.http.routers.leadflow.tls: "true"
+      traefik.http.routers.leadflow.middlewares: sablier-leadflow@file
       traefik.http.services.leadflow.loadbalancer.server.port: "3000"
 
 networks:
