@@ -45,16 +45,18 @@ export default async function ContractsPage({ searchParams }: { searchParams: Pr
 
       {!contracts.length ? <section className="rounded-xl border border-slate-200 bg-white px-6 py-14 text-center"><PackageCheck aria-hidden="true" className="mx-auto size-8 text-slate-400" /><h3 className="mt-4 font-semibold text-slate-900">조회할 계약이 없습니다.</h3><p className="mt-1 text-sm text-slate-600">검색 조건이나 기간을 조정해 주세요.</p></section> : <section aria-label="계약과 출고 목록" className="overflow-hidden rounded-xl border border-slate-200 bg-white">
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[1060px] text-left text-sm">
+          <table className="w-full min-w-[1180px] text-left text-sm">
             <caption className="sr-only">계약과 출고 현황 grid</caption>
-            <thead className="bg-slate-100 text-xs font-semibold text-slate-700"><tr>{["차량 · 담당자", "계약", "출고", "계약일", "출고일", "매출", "처리"].map((label) => <th key={label} scope="col" className="whitespace-nowrap px-4 py-3">{label}</th>)}</tr></thead>
+            <thead className="bg-slate-100 text-xs font-semibold text-slate-700"><tr>{["차량", "담당자", "리드 ID", "계약", "출고", "계약일", "출고일", "매출", "처리"].map((label) => <th key={label} scope="col" className="whitespace-nowrap px-4 py-3">{label}</th>)}</tr></thead>
             <tbody>{contracts.map((contract) => {
               const status = contractStatus[contract.status];
               const StatusIcon = status.Icon;
               const deliveryCompleted = contract.delivery?.status === "COMPLETED";
               const hasAction = contract.status === "IN_PROGRESS" || contract.status === "COMPLETED" || (user.role === "ADMIN" && deliveryCompleted);
-              return <tr key={contract.id} className="border-t border-slate-200 align-top hover:bg-slate-50">
-                <td className="min-w-52 px-4 py-4"><Link href={`/leads/${encodeURIComponent(contract.leadId)}`} className="font-semibold text-slate-900 hover:text-[#3641c9] hover:underline">{contract.lead.vehicle?.carModel ?? "차량 미입력"}</Link><p className="mt-1 text-xs text-slate-600">{contract.contractOwner.name} · <span className="tabular-nums">{contract.leadId}</span></p></td>
+              return <tr key={contract.id} className="border-t border-slate-200 align-top odd:bg-white even:bg-slate-50/70 hover:bg-[#eef2ff]">
+                <td className="min-w-44 px-4 py-4"><Link href={`/leads/${encodeURIComponent(contract.leadId)}`} className="font-semibold text-slate-900 hover:text-[#3641c9] hover:underline">{contract.lead.vehicle?.carModel ?? "차량 미입력"}</Link></td>
+                <td className="whitespace-nowrap px-4 py-4 text-slate-700">{contract.contractOwner.name}</td>
+                <td className="whitespace-nowrap px-4 py-4 text-xs tabular-nums text-slate-600">{contract.leadId}</td>
                 <td className="px-4 py-4"><span className={`inline-flex items-center gap-1 rounded px-2 py-1 text-xs font-semibold ${status.className}`}><StatusIcon aria-hidden="true" className="size-3.5" />{status.label}</span>{contract.cancelReason && <p className="mt-2 max-w-48 text-xs leading-5 text-rose-800">취소: {contract.cancelReason}</p>}</td>
                 <td className="px-4 py-4"><span className={`inline-flex items-center gap-1 font-semibold ${deliveryCompleted ? "text-emerald-800" : "text-slate-700"}`}><PackageCheck aria-hidden="true" className="size-4" />{deliveryCompleted ? "출고 완료" : "출고 대기"}</span></td>
                 <td className="whitespace-nowrap px-4 py-4 tabular-nums text-slate-700">{contract.contractDate ? formatDate(contract.contractDate) : "미입력"}</td>
