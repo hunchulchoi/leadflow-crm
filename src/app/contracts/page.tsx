@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { CircleCheck, CircleX, Clock3, PackageCheck, Search } from "lucide-react";
 import { AppShell } from "@/components/shell/app-shell";
 import { ContractActionModal } from "@/components/contracts/contract-action-modal";
@@ -14,12 +15,31 @@ const contractStatus = {
 const formatDate = (date: Date) => date.toLocaleDateString("ko-KR", { timeZone: "Asia/Seoul" });
 const money = (value: number | null) => value === null ? "미입력" : `${value.toLocaleString("ko-KR")}원`;
 
+function HighlightMatch({ text, query }: { text: string; query: string }): ReactNode {
+  const term = query.trim();
+  if (!term) return text;
+  const normalizedText = text.toLocaleLowerCase("ko-KR");
+  const normalizedTerm = term.toLocaleLowerCase("ko-KR");
+  const parts: ReactNode[] = [];
+  let cursor = 0;
+  let matchAt = normalizedText.indexOf(normalizedTerm, cursor);
+  while (matchAt !== -1) {
+    if (matchAt > cursor) parts.push(text.slice(cursor, matchAt));
+    parts.push(<mark key={matchAt} className="rounded bg-amber-200 px-0.5 font-semibold text-slate-950">{text.slice(matchAt, matchAt + term.length)}</mark>);
+    cursor = matchAt + term.length;
+    matchAt = normalizedText.indexOf(normalizedTerm, cursor);
+  }
+  if (cursor < text.length) parts.push(text.slice(cursor));
+  return parts.length ? parts : text;
+}
+
 export const dynamic = "force-dynamic";
 
 export default async function ContractsPage({ searchParams }: { searchParams: Promise<{ status?: string; from?: string; to?: string; q?: string; page?: string }> }) {
   const user = await requireUser();
   const filters = await searchParams;
   const { items: contracts, page, pageCount } = await listContracts(filters, user);
+  const query = filters.q?.trim() ?? "";
 
   return <AppShell user={user} currentPath="/contracts" headerTitle="계약·출고">
     <div className="space-y-6">
@@ -28,7 +48,7 @@ export default async function ContractsPage({ searchParams }: { searchParams: Pr
           <h2 className="text-2xl font-bold tracking-tight text-slate-900">계약과 출고 현황</h2>
           <p className="mt-2 text-sm text-slate-600">계약 담당 기준 · 완료 계약의 출고일은 한국시간으로 기록합니다.</p>
         </div>
-        <p className="rounded-lg bg-slate-100 px-3 py-2 text-sm font-semibold tabular-nums text-slate-700">현재 {contracts.length}건</p>
+        <p className="rounded-lg bg-slate-100 px-3 py-2 text-sm font-semibold tabular-nums text-slate-700">{query ? <><span className="font-normal">“{query}” 결과 · </span>현재 {contracts.length}건</> : <>현재 {contracts.length}건</>}</p>
       </header>
 
       <form className="grid gap-3 rounded-xl border border-slate-200 bg-white p-4 md:grid-cols-[minmax(14rem,1fr)_10rem_repeat(2,minmax(9rem,1fr))_auto]">
@@ -54,9 +74,9 @@ export default async function ContractsPage({ searchParams }: { searchParams: Pr
               const deliveryCompleted = contract.delivery?.status === "COMPLETED";
               const hasAction = contract.status === "IN_PROGRESS" || contract.status === "COMPLETED" || (user.role === "ADMIN" && deliveryCompleted);
               return <tr key={contract.id} className="border-t border-slate-200 align-top odd:bg-white even:bg-slate-50/70 hover:bg-[#eef2ff]">
-                <td className="min-w-44 px-4 py-4"><Link href={`/leads/${encodeURIComponent(contract.leadId)}`} className="font-semibold text-slate-900 hover:text-[#3641c9] hover:underline">{contract.lead.vehicle?.carModel ?? "차량 미입력"}</Link></td>
+                <td className="min-w-44 px-4 py-4"><Link href={`/leads/${encodeURIComponent(contract.leadId)}`} className="font-semibold text-slate-900 hover:text-[#3641c9] hover:underline"><HighlightMatch text={contract.lead.vehicle?.carModel ?? "차량 미입력"} query={query} /></Link></td>
                 <td className="whitespace-nowrap px-4 py-4 text-slate-700">{contract.contractOwner.name}</td>
-                <td className="whitespace-nowrap px-4 py-4 text-xs tabular-nums text-slate-600">{contract.leadId}</td>
+                <td className="whitespace-nowrap px-4 py-4 text-xs tabular-nums text-slate-600"><HighlightMatch text={contract.leadId} query={query} /></td>
                 <td className="px-4 py-4"><span className={`inline-flex items-center gap-1 rounded px-2 py-1 text-xs font-semibold ${status.className}`}><StatusIcon aria-hidden="true" className="size-3.5" />{status.label}</span>{contract.cancelReason && <p className="mt-2 max-w-48 text-xs leading-5 text-rose-800">취소: {contract.cancelReason}</p>}</td>
                 <td className="px-4 py-4"><span className={`inline-flex items-center gap-1 font-semibold ${deliveryCompleted ? "text-emerald-800" : "text-slate-700"}`}><PackageCheck aria-hidden="true" className="size-4" />{deliveryCompleted ? "출고 완료" : "출고 대기"}</span></td>
                 <td className="whitespace-nowrap px-4 py-4 tabular-nums text-slate-700">{contract.contractDate ? formatDate(contract.contractDate) : "미입력"}</td>
