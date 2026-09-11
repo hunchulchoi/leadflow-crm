@@ -73,7 +73,7 @@ export default async function ContractsPage({ searchParams }: { searchParams: Pr
               const StatusIcon = status.Icon;
               const deliveryCompleted = contract.delivery?.status === "COMPLETED";
               const hasAction = contract.status === "IN_PROGRESS" || contract.status === "COMPLETED" || (user.role === "ADMIN" && deliveryCompleted);
-              return <tr key={contract.id} className="border-t border-slate-200 align-top odd:bg-white even:bg-slate-50/70 hover:bg-[#eef2ff]">
+              return <tr key={contract.id} className={`border-t border-slate-200 align-top ${query ? "bg-amber-50 hover:bg-amber-100" : "odd:bg-white even:bg-slate-50/70 hover:bg-[#eef2ff]"}`}>
                 <td className="min-w-44 px-4 py-4"><Link href={`/leads/${encodeURIComponent(contract.leadId)}`} className="font-semibold text-slate-900 hover:text-[#3641c9] hover:underline"><HighlightMatch text={contract.lead.vehicle?.carModel ?? "차량 미입력"} query={query} /></Link></td>
                 <td className="whitespace-nowrap px-4 py-4 text-slate-700">{contract.contractOwner.name}</td>
                 <td className="whitespace-nowrap px-4 py-4 text-xs tabular-nums text-slate-600"><HighlightMatch text={contract.leadId} query={query} /></td>
