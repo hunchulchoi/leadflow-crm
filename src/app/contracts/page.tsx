@@ -1,9 +1,7 @@
 import Link from "next/link";
 import { CircleCheck, CircleX, Clock3, PackageCheck, Search } from "lucide-react";
 import { AppShell } from "@/components/shell/app-shell";
-import { DeliveryForm } from "@/components/contracts/delivery-form";
-import { ContractActionForm } from "@/components/contracts/contract-action-form";
-import { DeliveryCorrectionForm } from "@/components/contracts/delivery-correction-form";
+import { ContractActionModal } from "@/components/contracts/contract-action-modal";
 import { requireUser } from "@/features/auth/require-user";
 import { listContracts } from "@/features/contracts/query";
 
@@ -62,7 +60,7 @@ export default async function ContractsPage({ searchParams }: { searchParams: Pr
                 <td className="whitespace-nowrap px-4 py-4 tabular-nums text-slate-700">{contract.contractDate ? formatDate(contract.contractDate) : "미입력"}</td>
                 <td className="whitespace-nowrap px-4 py-4 tabular-nums text-slate-700">{contract.delivery?.completedDate ? formatDate(contract.delivery.completedDate) : "미정"}</td>
                 <td className="whitespace-nowrap px-4 py-4 text-right font-semibold tabular-nums text-slate-900">{money(contract.revenue)}</td>
-                <td className="min-w-48 px-4 py-3">{hasAction ? <details><summary className="min-h-10 cursor-pointer rounded-lg border border-slate-300 px-3 py-2 text-center text-sm font-semibold text-slate-700 hover:bg-white">처리하기</summary><div className="mt-3 space-y-3">{(contract.status === "IN_PROGRESS" || contract.status === "COMPLETED") && <ContractActionForm contractId={contract.id} status={contract.status} />}{contract.status === "COMPLETED" && !deliveryCompleted && <DeliveryForm contractId={contract.id} />}{user.role === "ADMIN" && deliveryCompleted && contract.delivery?.completedDate && <DeliveryCorrectionForm contractId={contract.id} completedDate={contract.delivery.completedDate} />}</div></details> : <span className="text-sm text-slate-500">처리 없음</span>}</td>
+                <td className="min-w-48 px-4 py-3">{hasAction ? <ContractActionModal contractId={contract.id} contractStatus={contract.status} deliveryCompleted={deliveryCompleted} deliveryCompletedDate={contract.delivery?.completedDate ?? undefined} isAdmin={user.role === "ADMIN"} vehicleName={contract.lead.vehicle?.carModel ?? "차량 미입력"} /> : <span className="text-sm text-slate-500">처리 없음</span>}</td>
               </tr>;
             })}</tbody>
           </table>
