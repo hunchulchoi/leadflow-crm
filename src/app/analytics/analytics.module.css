@@ -1,0 +1,21 @@
+.page { min-width: 0; }
+.page [id] { scroll-margin-top: 96px; }
+.navigation { display: flex; gap: 8px; overflow-x: auto; margin-bottom: 24px; border-bottom: 1px solid var(--border); padding-bottom: 12px; }
+.navigation a { flex-shrink: 0; padding: 12px 18px; border-radius: 8px; color: #475569; font-size: 0.9375rem; font-weight: 600; transition: background-color 180ms, color 180ms; }
+.navigation a:first-child { background: #eef2ff; color: #3641c9; }
+.navigation a:hover { background: #e8edf2; color: #1b2430; }
+.page section { overflow: hidden; }
+.page section h2 { font-size: 20px; letter-spacing: -0.02em; }
+.page tbody tr { transition: background-color 180ms; }
+.page tbody tr:hover { background: #f1f4f7; }
+.page table thead { background: #e8edf2; }
+.page table th:first-child { text-align: left; }
+.page :global(.overflow-x-auto) { scrollbar-color: #9aa6b5 #f1f4f7; }
+.page details summary { min-height: 44px; padding: 12px 0; }
+.page details[open] summary { color: #3641c9; }
+.page [id="daily-report"] section { border-top: 3px solid #0f766e; }
+.page [id="employee-report"] section { border-top: 3px solid #465fff; }
+.page [id="open-pool-report"] section { border-top: 3px solid #b45309; }
+@media (prefers-reduced-motion: reduce) {
+  .page *, .page *::before, .page *::after { transition: none !important; }
+}

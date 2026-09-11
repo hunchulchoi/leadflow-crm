@@ -42,7 +42,11 @@ describe("LeadDetailPage", () => {
 
     vi.mocked(auth.requireUser).mockResolvedValue({
       id: "usr_admin",
+      name: "관리자",
+      email: "admin@leadflow.kr",
       role: "ADMIN",
+      isActive: true,
+      sessionVersion: 1,
     });
 
     vi.mocked(queries.getLeadWorkspace).mockResolvedValue({
