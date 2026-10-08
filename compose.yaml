@@ -3,16 +3,34 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
-    env_file:
-      - .env
     environment:
       NODE_ENV: production
       PORT: "3000"
       DB_HOST: postgres
       DB_PORT: "5432"
-      S3_ENDPOINT: http://minio:9000
-      NEXT_PUBLIC_APP_URL: https://leadflow-demo.devfor.link
+      DATABASE_URL: ${DATABASE_URL:?DATABASE_URL is required}
+      AUTH_SECRET: ${AUTH_SECRET:?AUTH_SECRET is required}
+      CONTACT_ENCRYPTION_KEY: ${CONTACT_ENCRYPTION_KEY:?CONTACT_ENCRYPTION_KEY is required}
+      CONTACT_HASH_KEY: ${CONTACT_HASH_KEY:?CONTACT_HASH_KEY is required}
+      OPEN_POOL_JOB_SECRET: ${OPEN_POOL_JOB_SECRET:-}
+      WEBHOOK_SECRET: ${WEBHOOK_SECRET:-}
+      WEBHOOK_ACTOR_ID: ${WEBHOOK_ACTOR_ID:-}
+      NEXT_PUBLIC_APP_URL: ${NEXT_PUBLIC_APP_URL:-https://leadflow-demo.devfor.link}
+      S3_ENDPOINT: ${S3_ENDPOINT:-http://minio:9000}
+      S3_REGION: ${S3_REGION:-${AWS_REGION:-us-east-1}}
+      S3_BUCKET: ${S3_BUCKET:-leadflow-files}
+      S3_ACCESS_KEY_ID: ${S3_ACCESS_KEY_ID:-${AWS_ACCESS_KEY_ID:-}}
+      S3_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY:-${AWS_SECRET_ACCESS_KEY:-}}
+      S3_FORCE_PATH_STYLE: ${S3_FORCE_PATH_STYLE:-true}
     restart: "no"
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - "node -e \"fetch('http://127.0.0.1:3000/').then(() => process.exit(0)).catch(() => process.exit(1))\""
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 60s
     networks:
       - traefik
       - postgres
@@ -27,6 +45,7 @@ services:
       traefik.http.routers.leadflow.rule: Host(`leadflow-demo.devfor.link`)
       traefik.http.routers.leadflow.service: leadflow
       traefik.http.routers.leadflow.tls: "true"
+      traefik.http.routers.leadflow.tls.certresolver: letsencrypt
       traefik.http.routers.leadflow.middlewares: sablier-leadflow@file
       traefik.http.services.leadflow.loadbalancer.server.port: "3000"
 
