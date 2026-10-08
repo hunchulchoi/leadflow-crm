@@ -1,6 +1,36 @@
 # LeadFlow CRM 배포
 
-## Traefik 데모 배포
+## 운영 파이프라인 (2026-10-08)
+
+```
+브라우저 → Cloudflare edge (CNAME → tunnel `pianist`)
+        → cloudflared ingress: leadflow-demo.devfor.link → https://localhost:443 (noTLSVerify)
+        → Traefik :443 (Host(`leadflow-demo.devfor.link`), sablier-leadflow@file)
+        → Sablier (group leadflow, 유휴 1h 뒤 stop / 요청 시 wakeup)
+        → leadflow-crm-app-1 :3000 (postgres_default / minio_default 공유 인프라)
+```
+
+- CF 터널: `~/.cloudflared/config.yml` ingress + `cloudflared tunnel route dns pianist leadflow-demo.devfor.link` 한 쌍으로 등록됨
+- Sablier 미들웨어 `sablier-leadflow`는 Traefik `dynamic.yml`에 등록, `sessionDuration: 1h`, Uptime Kuma UA는 깨우지 않음
+- 컨테이너는 `restart: "no"`(scale-to-zero)이며 node fetch 기반 healthcheck로 기동 완료를 감지
+
+### CD — 태그 push 시 자동 리빌드
+
+```
+git tag vX.Y.Z && git push origin vX.Y.Z
+  → Forgejo repo webhook (push, branch_filter=`refs/tags/*`)
+  → POST https://portainer.devfor.link/api/stacks/webhooks/<uuid>
+  → Portainer stack `leadflow-crm` (id 31) auto-update: git pull + build + 재배포
+```
+
+- 스택은 `refs/heads/main`을 추적 — 태그는 트리거일 뿐 배포 대상은 main HEAD
+- `AutoUpdate.ForceUpdate=true` + `ForcePullImage=true` — 이미 배포된 커밋에 태그만 붙여도 항상 리빌드
+- 커밋만 push하면 배포되지 않는다 — 커밋 + 태그 push가 릴리스 절차
+- `compose.yaml`은 `env_file` 대신 `${VAR}` 인터폴레이션만 사용한다. Portainer Git checkout에는 `.env`가 없으므로 모든 런타임 값은 Portainer Stack 환경 변수로 주입된다. 로컬 `docker compose`는 프로젝트 `.env`로 자동 인터폴레이션되므로 기존 워크플로우와 동일
+- 스택 webhook URL의 `<uuid>`는 인증 없는 트리거 엔드포인트 — 외부 노출 금지
+- 수동 재배포: Portainer UI → Stacks → leadflow-crm → Pull and redeploy, 또는 webhook URL에 POST(204)
+
+## Traefik 데모 배포 (수동)
 
 `compose.yaml`은 기존 외부 Docker 네트워크 `traefik_default`, `postgres_default`, `minio_default`에 연결됩니다. PostgreSQL과 MinIO 컨테이너를 새로 만들지 않으며, 애플리케이션만 `leadflow-demo.devfor.link`으로 노출합니다.
 
