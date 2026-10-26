@@ -2,12 +2,14 @@ import { z } from "zod";
 
 export const envSchema = z.object({
   DATABASE_URL: z.string({
-    required_error: "DATABASE_URL is required",
-    invalid_type_error: "DATABASE_URL must be a string",
+    error: (issue) => issue.input === undefined
+      ? "DATABASE_URL is required"
+      : "DATABASE_URL must be a string",
   }).min(1, "DATABASE_URL is required"),
   AUTH_SECRET: z.string({
-    required_error: "AUTH_SECRET is required",
-    invalid_type_error: "AUTH_SECRET must be a string",
+    error: (issue) => issue.input === undefined
+      ? "AUTH_SECRET is required"
+      : "AUTH_SECRET must be a string",
   }).min(32, "AUTH_SECRET must be at least 32 characters long"),
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
   PORT: z.coerce.number().optional(),

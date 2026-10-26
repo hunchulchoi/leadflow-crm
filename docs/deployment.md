@@ -81,3 +81,11 @@ docker compose down
 ```
 
 롤백은 이전 Git 커밋으로 되돌린 뒤 같은 `docker compose up -d --build`를 실행합니다. 데이터베이스 마이그레이션은 되돌리지 않으므로, 운영 반영 전 DB 백업을 반드시 생성합니다.
+
+
+## 2026-10-26 운영 의존성 보안 패치
+
+- Next.js 15.5.28과 기존 Next 15에 고정된 PostCSS의 보안 버전 8.5.28을 사용한다. Prisma 및 전이 의존성은 선언된 같은 메이저 범위에서 보안 수정 버전으로 잠근다.
+- 직접 사용하는 Zod 3에는 해당 보안 수정이 없어 Zod 4.6.7로 전환했다. 필수 환경변수의 `required_error`/`invalid_type_error`를 `error` 콜백으로 바꾸어 기존 누락·타입 오류 문구를 보존했다. 상위 라이브러리 내부 Zod에 강제 major override를 적용하지 않았다.
+- 공식 migration guide와 실제 정규식 비교에서 사용 중인 이메일 허용 정책은 동일하다. 일반 스키마의 parse/safeParse, nativeEnum, refine 및 issues 사용은 유지된다. Zod 4는 Infinity와 안전 정수 범위 밖의 숫자를 거절한다.
+- 배포 이미지에서 갱신 소스와 Zod 4를 읽기 전용으로 연결하여 실제 환경·리드 스키마의 정상 입력, 잘못된 이메일·기간 및 기존 오류 문구를 확인했다. 전체 이미지 빌드·HTTP 상태 확인은 최신 main 재배포에서 수행한다.
