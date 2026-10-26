@@ -1,4 +1,4 @@
-FROM node:22-bookworm-slim AS dependencies
+FROM node:22.23.4-bookworm-slim AS dependencies
 
 WORKDIR /app
 RUN apt-get update \
@@ -14,7 +14,7 @@ ENV DATABASE_URL=postgresql://leadflow:build-only@postgres:5432/leadflow
 COPY . .
 RUN npx prisma generate && npm run build
 
-FROM node:22-bookworm-slim AS runner
+FROM node:22.23.4-bookworm-slim AS runner
 
 ENV NODE_ENV=production
 ENV PORT=3000
